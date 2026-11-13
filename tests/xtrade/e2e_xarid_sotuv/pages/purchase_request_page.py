@@ -116,21 +116,16 @@ class PurchaseRequestPage:
         expect(self.page.get_by_text(f"Общее кол-во: {qty}", exact=False).first).to_be_visible(timeout=10_000)
 
     def import_smoke(self):
-        """«Импорт» oynasini ochib-yopadi (fayl yuklanmaydi, tolerant smoke)."""
-        try:
-            self.page.get_by_role("button", name="Импорт", exact=False).first.click()
-            self.page.wait_for_timeout(1_000)
-            # drawer/dialog bo'lsa yopamiz
-            dr = self.page.locator("smt-drawer, [role=dialog][aria-modal]").last
-            if dr.count() and dr.is_visible():
-                btn = dr.get_by_role("button", name="Закрыть", exact=True)
-                if btn.count():
-                    btn.first.click()
-                else:
-                    self.page.keyboard.press("Escape")
-            self.page.wait_for_timeout(600)
-        except Exception:
-            print("  [импорт] oyna ochilmadi/yopilmadi, o'tkazildi")
+        """«Импорт» → drawer «Запрос на закуп (импорт)» ochiladi → «Закрыть» → yopiladi (fayl yuklanmaydi).
+        CODE-012 (13.11.2026 probe): drawer `.cdk-overlay-container smt-drawer` ichida (Импорт / Настройки tablari,
+        «Загрузить», «Закрыть»). Eski kod `smt-drawer.is_visible()` ga tayangan — host element ko'rinmas deb
+        hisoblanib drawer yopilmay qolgan va keyingi «Сохранить» ni to'sgan; xato `except Exception` bilan yutilgan."""
+        self.page.get_by_role("button", name="Импорт", exact=True).first.click()
+        drawer = self.page.locator(".cdk-overlay-container smt-drawer").last
+        expect(drawer.get_by_text("(импорт)", exact=False).first).to_be_visible(timeout=15_000)
+        drawer.get_by_role("button", name="Закрыть", exact=True).first.click()
+        expect(self.page.locator(".cdk-overlay-container smt-drawer")).to_have_count(0, timeout=10_000)
+        self.page.wait_for_timeout(500)
 
     # ---- saqlash / status / tekshirish ----------------------------------------------------------
     def save(self):

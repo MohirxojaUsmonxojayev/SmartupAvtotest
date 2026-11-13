@@ -152,10 +152,26 @@ class SaleOrderPage:
             print(f"  [sale] «Статус»={status} tanlanmadi (default qoldi)")
             self.b._close_overlay()
         # finalize
+        form_url = self.page.url
         self.b.save()  # «Сохранить»
         self.page.wait_for_timeout(1_000)
         self._confirm_yes_if_any()
         self.page.wait_for_timeout(2_500)
+        # CODE-012: saqlash xatosi jim o'tib ketardi (keyin «ro'yxatda yo'q» bo'lib chiqardi) — aniq xabar
+        err = self._error_dialog_text()
+        if err:
+            raise AssertionError(f"Buyurtma saqlanmadi — xato oynasi: {err}")
+        if self.page.url == form_url:
+            self.page.screenshot(path="test-results/sale_order_save.png", full_page=True)
+            raise AssertionError(f"«Сохранить»dan keyin forma yopilmadi: {self.page.url} (test-results/sale_order_save.png)")
+
+    def _error_dialog_text(self) -> str | None:
+        dlgs = self.page.locator("[role=dialog]:visible")
+        for i in range(dlgs.count()):
+            txt = dlgs.nth(i).inner_text()
+            if "Ошибка" in txt:
+                return txt.strip()
+        return None
 
     def _confirm_yes_if_any(self):
         try:
@@ -172,11 +188,16 @@ class SaleOrderPage:
     # ИД заказа/Рабочая зона/Клиент/Штат/Дата.../Сумма/Статус). Buyurtma zanjirда KLIENT + «Новый»
     # holat orqali aniqlanadi (TC-13 Доставка Подбор'да klient/zona bo'yicha tanlaydi).
     def expect_in_list(self, client: str):
-        self.open_list()
-        self.b.search_list(client)
-        self.page.wait_for_timeout(1_500)
-        expect(self.page.locator("smt-data-table").get_by_text(client, exact=False).first
-               ).to_be_visible(timeout=10_000)
+        """CODE-012: zanjirda saqlangan buyurtma ro'yxatda 10 s da chiqmadi (alohida run'da chiqdi) — 3 marta qayta ochadi."""
+        cell = self.page.locator("smt-data-table").get_by_text(client, exact=False).first
+        for attempt in range(1, 4):
+            self.open_list()
+            self.b.search_list(client)
+            self.page.wait_for_timeout(1_500 * attempt)
+            if cell.count() and cell.is_visible():
+                return
+            print(f"  [sale] ro'yxatda «{client}» {attempt}-urinishda yo'q — qayta ochiladi")
+        expect(cell).to_be_visible(timeout=10_000)
 
     _STATUSES = ("Черновик", "Новый", "В обработке", "В ожидании", "Отгружен", "Доставлен", "Архив", "Отменен")
 

@@ -23,6 +23,10 @@ def test_16_payment(e2e_page, e2e, rdate):
     client = e2e.get("sale_order_client") or e2e.get("natural_person")
     assert client, "TC-12..15 ishlamagan — e2e['sale_order_client'] yo'q"
     debt = e2e.get("client_debt", EXPECTED["order_sum"] - EXPECTED["return_sum"])  # 375 000
+    # CODE-012: e2e holati run'lar orasida JSON'da saqlanadi — 12–15 shu run'da yiqilsa, oldingi run'ning
+    # client_debt=0 (16 oxirida yoziladi) qolib, «kutilgan -0, lekin '0'» kabi chalg'ituvchi xato chiqardi.
+    assert debt > 0, (f"TC-15 shu run'da ishlamagan: e2e['client_debt']={debt} (oldingi run holati) — "
+                      f"16 uchun qarzli mijoz yo'q")
     pay1 = EXPECTED["pay1"]       # 200 000
     pay2 = EXPECTED["pay2"]       # 175 000
     n = names(rdate)
