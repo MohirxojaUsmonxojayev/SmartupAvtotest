@@ -42,21 +42,12 @@ class InputPage:
         self.page.wait_for_timeout(2_800)
 
     def _confirm_yes_if_any(self):
-        try:
-            dlg = self.page.locator("[role=dialog], .cdk-dialog-container").last
-            btn = dlg.get_by_role("button", name="Да", exact=False).first
-            if btn.count() > 0 and btn.is_visible():
-                btn.click()
-                self.page.wait_for_timeout(600)
-        except Exception:
-            pass
+        self.b.confirm_yes_if_any()
 
     # ---- Step 1 ---------------------------------------------------------------------------------
     def step1_main(self, number: str, warehouse: str):
-        try:
-            self.b.input(label="Номер", value=number)
-        except Exception:
-            print("  [поступление] «Номер» o'zgarmas")
+        self.b.optional("[поступление] «Номер» (o'zgarmas bo'lishi mumkin)",
+                        lambda: self.b.input(label="Номер", value=number))
         # To'liq nom bilan qidiramiz: umumiy prefiks ro'yxatni toraytirmaydi, pastdagi variant esa
         # aylantirib bosilganda tanlanmay qoladi (maydonda yozilgan matn qolib ketadi).
         self.b.select_change("Склад", warehouse, search=warehouse, exact=False)
@@ -84,13 +75,12 @@ class InputPage:
 
     # ---- Step 3 ---------------------------------------------------------------------------------
     def step3_finish(self, status: str = "Завершено"):
-        try:
-            cur = self.b.control("Статус").locator("input").first.input_value()
+        # Статус default bo'lishi mumkin (avvalgi xatti-harakat saqlangan); o'tkazilsa — warn (CODE-015: jim emas).
+        def _status():
+            cur = self.b.control("Статус").locator("input").first.input_value(timeout=6_000)
             if status.lower() not in (cur or "").lower():
                 self.b.select(label="Статус", option=status, exact=False, timeout=6_000)
-        except Exception:
-            print(f"  [поступление] Статус={status} (default qoldi)")
-            self.b._close_overlay()
+        self.b.optional(f"[поступление] «Статус»={status} (default qoldi)", _status, on_skip=self.b._close_overlay)
         for name in ["Завершить", "Провести", "Сохранить"]:
             btn = self.page.get_by_role("button", name=name, exact=False)
             if btn.count() > 0 and btn.first.is_visible():

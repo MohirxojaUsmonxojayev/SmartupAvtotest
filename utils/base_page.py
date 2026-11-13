@@ -24,10 +24,63 @@ jonli tasdiqlanadi — pastdagi izohlarга qarang.
 import re
 import time
 
-from playwright.sync_api import Page, Locator, expect
+import allure
+from playwright.sync_api import Locator, Page, expect
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
+
+# Playwright expect() xatosi (element yo'q/ko'rinmadi) — AssertionError matni shu bilan boshlanadi.
+_PW_EXPECT = ("Locator expected", "Page expected")
+
+
+def warn(msg: str) -> None:
+    """Ixtiyoriy qadam o'tkazib yuborilganini konsol + Allure'ga yozadi (jim o'tmasligi uchun, CLAUDE.md 4)."""
+    print(f"  [ogohlantirish] {msg}")
+    allure.attach(msg, name="ogohlantirish", attachment_type=allure.attachment_type.TEXT)
+
+
+def is_ui_absent(e: BaseException) -> bool:
+    """Element/variant yo'qligi: Playwright timeout yoki expect() xatosi. Boshqa xatolar — haqiqiy xato."""
+    if isinstance(e, PlaywrightTimeout):
+        return True
+    return isinstance(e, AssertionError) and str(e).startswith(_PW_EXPECT)
 
 
 class BasePage:
+    # ==================================================================================================================
+    # Ixtiyoriy qadam / tasdiq oynasi (CODE-015: jim `except Exception: pass` o'rniga)
+    # ==================================================================================================================
+    def optional(self, what: str, fn, *, on_skip=None) -> bool:
+        """Ixtiyoriy UI qadami (variant yo'q bo'lishi mumkin bo'lgan select, readonly maydon va h.k.).
+        Faqat «element/variant yo'q» (Playwright timeout yoki expect xatosi) ushlanadi → warn + on_skip, False.
+        Boshqa har qanday xato yuqoriga ko'tariladi."""
+        try:
+            fn()
+            return True
+        except (PlaywrightTimeout, AssertionError) as e:
+            if not is_ui_absent(e):
+                raise
+            warn(f"{what} — o'tkazildi ({type(e).__name__}: {str(e).splitlines()[0][:160]})")
+        if on_skip is not None:
+            on_skip()
+        return False
+
+    def confirm_yes_if_any(self, timeout: int = 0) -> bool:
+        """Oxirgi dialogda «Да» bo'lsa bosadi. timeout>0 — shuncha kutadi; chiqmasa warn, False.
+        Bosishdagi xato (PlaywrightError) yutilmaydi."""
+        dlg = self.page.locator("[role=dialog], .cdk-dialog-container").last
+        btn = dlg.get_by_role("button", name="Да", exact=False).first
+        if timeout:
+            try:
+                btn.wait_for(state="visible", timeout=timeout)
+            except PlaywrightTimeout:
+                warn(f"«Да» tasdiq oynasi {timeout} ms ichida chiqmadi")
+                return False
+        elif not (btn.count() > 0 and btn.is_visible()):
+            return False
+        btn.click()
+        self.page.wait_for_timeout(600)
+        return True
+
     def __init__(self, page: Page):
         self.page = page
 
@@ -105,19 +158,16 @@ class BasePage:
         """Ochiq cdk dropdown overlay'ni yopadi. a2 multi-select Escape bilan yopilmaydi —
         neytral joyga (forma sarlavha qatori) bosish ishonchli yopadi."""
         pane = self.page.locator(".cdk-overlay-pane")
-        try:
-            if pane.count() == 0:
-                return
-            # Escape + Tab (xavfsiz: navigatsiya yo'q). a2 multi-select ba'zan faqat Tab bilan yopiladi.
-            self.page.keyboard.press("Escape")
-            self.page.wait_for_timeout(150)
-            for _ in range(3):
-                if not pane.first.is_visible():
-                    break
-                self.page.keyboard.press("Tab")
-                self.page.wait_for_timeout(200)
-        except Exception:
-            pass
+        if pane.count() == 0:
+            return
+        # Escape + Tab (xavfsiz: navigatsiya yo'q). a2 multi-select ba'zan faqat Tab bilan yopiladi.
+        self.page.keyboard.press("Escape")
+        self.page.wait_for_timeout(150)
+        for _ in range(3):
+            if not pane.first.is_visible():
+                break
+            self.page.keyboard.press("Tab")
+            self.page.wait_for_timeout(200)
 
     # a2 smt-data-select variantlari <ul><li data-option-index> ichida; ustun sarlavhalari
     # («Название»/«Код») alohida <div>/<span> — shuning uchun generic `span` KIRMAYDI, aks holda
@@ -209,8 +259,8 @@ class BasePage:
             try:
                 clr.last.click(timeout=3_000)
                 self.page.wait_for_timeout(500)
-            except Exception:
-                pass
+            except PlaywrightTimeout:
+                warn(f"«{label}»: tozalash «×» 3 s da bosilmadi — trigger bilan davom etiladi")
         if self.page.locator(".cdk-overlay-pane").count() == 0:
             ctrl.locator("smt-data-select, input").first.click()
             self.page.wait_for_timeout(600)

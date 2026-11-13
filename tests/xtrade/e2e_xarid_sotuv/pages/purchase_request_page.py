@@ -49,29 +49,19 @@ class PurchaseRequestPage:
         self._neutral_click()
 
     def _confirm_yes_if_any(self):
-        try:
-            dlg = self.page.locator("[role=dialog], .cdk-dialog-container").last
-            btn = dlg.get_by_role("button", name="Да", exact=False).first
-            if btn.count() > 0 and btn.is_visible():
-                btn.click()
-                self.page.wait_for_timeout(600)
-        except Exception:
-            pass
+        self.b.confirm_yes_if_any()
 
     # ---- UMUMIY ---------------------------------------------------------------------------------
     def _dismiss_modal(self):
         """Ochiq Ошибка/confirm modalini yopadi (Да → bo'lmasa Закрыть/ОК)."""
-        try:
-            dlg = self.page.locator("[role=dialog], .cdk-dialog-container").last
-            if dlg.count() > 0 and dlg.is_visible():
-                for nm in ["Да", "Закрыть", "ОК", "OK"]:
-                    btn = dlg.get_by_role("button", name=nm, exact=False)
-                    if btn.count() > 0 and btn.first.is_visible():
-                        btn.first.click()
-                        break
-                self.page.wait_for_timeout(600)
-        except Exception:
-            pass
+        dlg = self.page.locator("[role=dialog], .cdk-dialog-container").last
+        if dlg.count() > 0 and dlg.is_visible():
+            for nm in ["Да", "Закрыть", "ОК", "OK"]:
+                btn = dlg.get_by_role("button", name=nm, exact=False)
+                if btn.count() > 0 and btn.first.is_visible():
+                    btn.first.click()
+                    break
+            self.page.wait_for_timeout(600)
 
     def check_empty_save_blocked(self):
         """UMUMIY 1: ТМЦ siz «Сохранить» → «Ошибка: Выберите минимум одну позицию!» (Закрыть) → saqlanmaydi."""

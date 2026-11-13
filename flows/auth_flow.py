@@ -16,7 +16,9 @@ Misol:
 import re
 import time
 
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import Page, expect
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
 
 from pages.base_page import BasePage
 from pages.login_page import LoginPage
@@ -51,8 +53,9 @@ def _login_error_text(page: Page) -> str | None:
                 txt = (el.inner_text() or "").strip()
                 if txt:
                     return txt
-    except Exception:
-        pass
+    except PlaywrightError as e:
+        # sahifa navigatsiyada (element ajralib ketdi) — xato matni o'qilmadi, chaqiruvchi boshqa signal bilan tekshiradi
+        print(f"  [auth] login xato matni o'qilmadi: {e}")
     return None
 
 
@@ -94,8 +97,8 @@ def kill_active_session(page: Page, server: dict, timeout: int = 8_000) -> bool:
         # har sessiyada aria-label="Close session <id>" (trash) tugmasi.
         try:
             page.wait_for_url("**/concurrent_session_list**", timeout=timeout)
-        except Exception:
-            return False
+        except PlaywrightTimeout:
+            return False  # active-session sahifasi chiqmadi — kill shart emas (hujjatlangan qaytish qiymati)
         close_btns = page.locator(_CLOSE_SESSION_NEW)
         if close_btns.count() == 0:
             return False
@@ -106,8 +109,8 @@ def kill_active_session(page: Page, server: dict, timeout: int = 8_000) -> bool:
     # Eski UI (xtrade): "Активные сеансы" modal.
     try:
         page.get_by_text("Активные сеансы").wait_for(timeout=timeout)
-    except Exception:
-        return False
+    except PlaywrightTimeout:
+        return False  # modal chiqmadi — kill shart emas (hujjatlangan qaytish qiymati)
     page.locator(".btn-danger, .fa-trash").first.click()
     page.wait_for_timeout(2_000)
     return True

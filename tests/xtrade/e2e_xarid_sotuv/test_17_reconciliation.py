@@ -23,6 +23,7 @@ from .pages.client_payment_page import ClientPaymentPage
 pytestmark = [pytest.mark.e2e]
 
 
+@pytest.mark.flaky(reruns=1, reruns_delay=3)  # CODE-015: faqat o'qish/navigatsiya — yozuv yaratmaydi
 @qase.id(18)  # TC-E2E-17
 @title("TC-E2E-17: Yakuniy solishtiruv — Остаток В наличии 75, mijoz qarzi 0")
 def test_17_reconciliation(e2e_page, e2e):

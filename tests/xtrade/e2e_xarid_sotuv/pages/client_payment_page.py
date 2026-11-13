@@ -101,14 +101,7 @@ class ClientPaymentPage:
 
     def _confirm_yes(self):
         """«Провести?» dialogida «Да» bosadi."""
-        dlg = self.page.locator("[role=dialog], .cdk-dialog-container").last
-        btn = dlg.get_by_role("button", name="Да", exact=False).first
-        try:
-            btn.wait_for(state="visible", timeout=8_000)
-            btn.click()
-            self.page.wait_for_timeout(600)
-        except Exception:
-            pass
+        self.b.confirm_yes_if_any(timeout=8_000)   # chiqmasa — warn (CODE-015)
 
     def read_client_balance(self, client: str) -> str:
         """Yangi forma ochib, mijozni tanlab «Баланс» qiymatini o'qiydi (saqlamaydi). Raqam (manfiy)."""

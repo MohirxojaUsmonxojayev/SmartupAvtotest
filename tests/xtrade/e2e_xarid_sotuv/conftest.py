@@ -5,8 +5,10 @@ Barcha test_NN fayllari bitta brauzer sessiyasini va `e2e` holatini birga ishlat
 import datetime
 import json
 import os
+import re
 
 import pytest
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import Playwright
 
 from config.servers import resolve_server
@@ -22,28 +24,66 @@ def _headless() -> bool:
     return os.getenv("HEADLESS", "0").strip().lower() in {"1", "true", "yes", "on"}
 
 
+RESUME_ENV = "E2E_RESUME"
+
+
 @pytest.fixture(scope="session")
 def rdate() -> str:
     """Yugurish belgisi <DDMMHHMM> — har run UNIQUE (kod/nom to'qnashmasligi uchun).
-    (Ssenariyда <DDMM> edi; avtomatlashtirishda takror run'lar bir xil kod yaratmasligi uchun vaqt qo'shildi.)"""
+    Davom ettirish (resume): `E2E_RESUME=<DDMMHHMM>` — o'sha run belgisi qayta ishlatiladi (CODE-015)."""
+    resume = os.getenv(RESUME_ENV, "").strip()
+    if resume:
+        if not re.fullmatch(r"\d{8}", resume):
+            raise pytest.UsageError(f"{RESUME_ENV}={resume!r} — <DDMMHHMM> (8 raqam) bo'lishi kerak")
+        return resume
     return datetime.datetime.now().strftime("%d%m%H%M")
 
 
+def _read_state() -> dict | None:
+    """Holat fayli {"rdate": ..., "data": {...}} yoki None (fayl yo'q). Buzilgan JSON — json.JSONDecodeError."""
+    if not os.path.exists(STATE_PATH):
+        return None
+    with open(STATE_PATH, encoding="utf-8") as f:
+        raw = f.read()
+    return json.loads(raw) if raw.strip() else None
+
+
 @pytest.fixture(scope="session")
-def e2e() -> dict:
-    """Yaratilgan ID/raqamlar — testlar orasida umumiy, JSON ga yoziladi (resume uchun)."""
-    data = {}
-    if os.path.exists(STATE_PATH):
+def e2e(rdate) -> dict:
+    """Yaratilgan ID/raqamlar — testlar orasida umumiy; session oxirida {"rdate", "data"} bo'lib JSON ga yoziladi.
+
+    CODE-015: holat run belgisiga bog'langan.
+      - Oddiy run: har doim YANGI (bo'sh) holat; eski fayl e'tiborsiz qoldiriladi (konsolga yoziladi) va
+        session oxirida ustiga yoziladi — boshqa run'ning ID'lari bilan davom etilmaydi.
+      - `E2E_RESUME=<rdate>`: faqat fayldagi rdate aynan shu bo'lsa davom etadi; fayl yo'q/buzilgan/boshqa rdate
+        (yoki eski format) — pytest.UsageError (aniq xato, jim yangi holat emas)."""
+    resume = os.getenv(RESUME_ENV, "").strip()
+    data: dict = {}
+    if resume:
         try:
-            with open(STATE_PATH, encoding="utf-8") as f:
-                raw = f.read()
-            data = json.loads(raw) if raw.strip() else {}
-        except Exception:
-            data = {}
+            state = _read_state()
+        except json.JSONDecodeError as e:
+            raise pytest.UsageError(f"{RESUME_ENV}={resume}: {STATE_PATH} buzilgan JSON ({e})") from e
+        if not state or "rdate" not in state or "data" not in state:
+            raise pytest.UsageError(f"{RESUME_ENV}={resume}: {STATE_PATH} yo'q yoki eski formatda (rdate siz) — "
+                                    f"davom ettirib bo'lmaydi, {RESUME_ENV} siz yangi run qiling")
+        if state["rdate"] != resume:
+            raise pytest.UsageError(f"{RESUME_ENV}={resume}: holat fayli boshqa run'niki (rdate={state['rdate']}) — "
+                                    "davom ettirilmaydi")
+        data = state["data"]
+        print(f"[e2e] holat davom ettirilmoqda: rdate={resume}, kalitlar={sorted(data)}")
+    else:
+        try:
+            old = _read_state()
+        except json.JSONDecodeError as e:
+            old = None
+            print(f"[e2e] eski holat fayli buzilgan ({e}) — e'tiborsiz, yangi holat")
+        if old is not None:
+            print(f"[e2e] eski holat (rdate={old.get('rdate', 'eski format')}) e'tiborsiz — yangi run rdate={rdate}")
     yield data
     os.makedirs(os.path.dirname(STATE_PATH), exist_ok=True)
     with open(STATE_PATH, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+        json.dump({"rdate": rdate, "data": data}, f, ensure_ascii=False, indent=2)
 
 
 @pytest.fixture(scope="session")
@@ -73,10 +113,7 @@ def e2e_page(playwright: Playwright):
     os.makedirs("test-results/traces", exist_ok=True)
     try:
         ctx.tracing.stop(path="test-results/traces/e2e_xarid_sotuv.zip")
-    except Exception:
-        pass
-    try:
-        ctx.close()
-        browser.close()
-    except Exception:
-        pass
+    except PlaywrightError as e:
+        print(f"[e2e] trace saqlanmadi: {e}")
+    ctx.close()
+    browser.close()

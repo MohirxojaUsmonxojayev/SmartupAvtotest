@@ -12,9 +12,10 @@ Jonli tasdiqlangan struktura (mohir@xan, 2026-10-30):
 """
 import os
 
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
 from playwright.sync_api import expect
 
-from utils.base_page import BasePage
+from utils.base_page import BasePage, warn
 
 FILES_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "files")
 
@@ -99,10 +100,8 @@ class TmcPage:
         self.page.wait_for_timeout(1_000)
         for lbl in ["Категория", "Торговая марка", "My_Type",
                     "PG6", "PG7", "PG8", "PG9", "PG10", "PG11", "PG12", "PG13"]:
-            try:
-                self.b.select_first(lbl, timeout=4_000)
-            except Exception:
-                print(f"  [характеристики] '{lbl}' — variant yo'q yoki topilmadi, o'tkazildi")
+            self.b.optional(f"[характеристики] «{lbl}» varianti", lambda lbl=lbl: self.b.select_first(lbl, timeout=4_000),
+                            on_skip=self.b._close_overlay)
 
     # ---- tablar (dialog/upload — jonli aniqlangan) ----------------------------------------------
     def add_second_barcode(self, code: str):
@@ -139,10 +138,7 @@ class TmcPage:
         # dialog hali ochiq bo'lsa — majburiy maydon/validatsiya sababli yopilmagan → xatoni ko'rsatib yiqilamiz
         open_dlg = self.page.locator("[role=dialog][aria-modal]")
         if open_dlg.count() > 0 and open_dlg.first.is_visible():
-            try:
-                errs = open_dlg.first.locator("[class*=error],[class*=invalid],.text-red-500").all_inner_texts()
-            except Exception:
-                errs = []
+            errs = open_dlg.first.locator("[class*=error],[class*=invalid],.text-red-500").all_inner_texts()
             raise AssertionError(f"Файлы dialogi «Сохранить и закрыть» bilan yopilmadi (errs={errs})")
         # muvaffaqiyat tekshiruvi: Файлы grid'ida qo'shilgan fayl qatori ko'rinadi
         expect(self.page.locator("main").get_by_text(file_title, exact=False).first).to_be_visible(timeout=10_000)
@@ -151,8 +147,8 @@ class TmcPage:
         """Modal dialog yopilishini kutadi (keyingi forma save'i to'silmasligi uchun)."""
         try:
             self.page.locator("[role=dialog][aria-modal]").first.wait_for(state="hidden", timeout=timeout)
-        except Exception:
-            pass
+        except PlaywrightTimeout:
+            warn(f"[тмц] modal dialog {timeout} ms da yopilmadi")
         self.page.wait_for_timeout(500)
 
     def open_tabs_smoke(self):
@@ -169,8 +165,8 @@ class TmcPage:
         if dlg.count() > 0 and dlg.first.is_visible():
             try:
                 dlg.first.get_by_role("button", name="Закрыть").first.click(timeout=3_000)
-            except Exception:
-                pass
+            except PlaywrightTimeout:
+                warn("[тмц] ochiq dialogda «Закрыть» 3 s da bosilmadi")
             self.page.wait_for_timeout(500)
         # Qat'iy kutish yetmaydi: fayl yuklash + saqlash 3 s dan oshishi mumkin, shu payt qilingan goto
         # ilovaning o'z navigatsiyasi bilan to'qnashib ERR_ABORTED beradi. Javob va ro'yxatni kutamiz.
@@ -206,14 +202,7 @@ class TmcPage:
     def _confirm_yes(self):
         """«Подтверждение — Изменить статус … Да/Нет» dialogida «Да» bosadi.
         Status o'zgartirish har doim shu tasdiq oynasini chiqaradi (jonli, 2026-11-02)."""
-        dlg = self.page.locator("[role=dialog], .cdk-dialog-container").last
-        btn = dlg.get_by_role("button", name="Да", exact=False).first
-        try:
-            btn.wait_for(state="visible", timeout=8_000)
-            btn.click()
-            self.page.wait_for_timeout(600)
-        except Exception:
-            pass  # tasdiq chiqmagan bo'lsa (ehtimoli past) — davom etamiz
+        self.b.confirm_yes_if_any(timeout=8_000)   # chiqmasa — warn (CODE-015)
 
     def _show_all_in_list(self):
         """Ro'yxat filtri: «Показать все» → nofaol yozuvlar ham ko'rinadi.

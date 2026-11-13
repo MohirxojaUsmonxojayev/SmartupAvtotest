@@ -19,9 +19,10 @@ Jonli tasdiqlangan struktura (mohir@xan, 2026-11-03):
 """
 import datetime
 
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
 from playwright.sync_api import expect
 
-from utils.base_page import BasePage
+from utils.base_page import BasePage, warn
 
 
 class NaturalPersonPage:
@@ -120,11 +121,8 @@ class NaturalPersonPage:
         self.page.wait_for_timeout(800)
         self.b.select_first("Группа")        # *
         self.b.select_first("Категория")     # *
-        try:
-            self.b.select_first("Тип", timeout=4_000)
-        except Exception:
-            print("  [характеристики] «Тип» varianti yo'q, o'tkazildi")
-            self.b._close_overlay()
+        self.b.optional("[характеристики] «Тип» varianti", lambda: self.b.select_first("Тип", timeout=4_000),
+                        on_skip=self.b._close_overlay)
 
     # ---- dialog helperlari (TC-03 pattern) ------------------------------------------------------
     def _dlg(self):
@@ -180,8 +178,8 @@ class NaturalPersonPage:
     def _wait_dialog_closed(self, timeout: int = 10_000):
         try:
             self._dlg().wait_for(state="hidden", timeout=timeout)
-        except Exception:
-            pass
+        except PlaywrightTimeout:
+            warn(f"[физлицо] dialog {timeout} ms da yopilmadi")
         self.page.wait_for_timeout(500)
 
     # ---- tab dialoglar --------------------------------------------------------------------------
@@ -229,22 +227,13 @@ class NaturalPersonPage:
         self.b.open_tab("График доставки")
         self.page.wait_for_timeout(800)
         for day in ["Пн", "Вт", "Ср", "Чт", "Пт"]:
-            try:
-                self.page.locator("main").get_by_role("button", name=day, exact=True).first.click()
+            if self.b.optional(f"[график] «{day}»", lambda day=day: self.page.locator("main").get_by_role(
+                    "button", name=day, exact=True).first.click(timeout=5_000)):
                 self.page.wait_for_timeout(150)
-            except Exception:
-                print(f"  [график] '{day}' bosilmadi, o'tkazildi")
 
     # ---- saqlash / tekshirish -------------------------------------------------------------------
     def _confirm_yes_if_any(self):
-        try:
-            dlg = self.page.locator("[role=dialog], .cdk-dialog-container").last
-            btn = dlg.get_by_role("button", name="Да", exact=False).first
-            if btn.count() > 0 and btn.is_visible():
-                btn.click()
-                self.page.wait_for_timeout(600)
-        except Exception:
-            pass
+        self.b.confirm_yes_if_any()
 
     def save(self):
         self.b.save()

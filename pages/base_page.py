@@ -1,4 +1,5 @@
-from playwright.sync_api import Page, Locator
+from playwright.sync_api import Locator, Page
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
 
 
 class BasePage:
@@ -23,6 +24,6 @@ class BasePage:
         overlay = self.page.locator(".block-ui-overlay")
         try:
             overlay.wait_for(state="visible", timeout=2_000)
-        except Exception:
+        except PlaywrightTimeout:
             return  # loader 2s ichida chiqmasa — jarayon tugagan yoki juda tez o'tgan
         overlay.wait_for(state="hidden", timeout=timeout)

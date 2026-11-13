@@ -37,14 +37,7 @@ class WarehousePage:
         self.page.wait_for_timeout(1_500)
 
     def _confirm_yes_if_any(self):
-        try:
-            dlg = self.page.locator("[role=dialog], .cdk-dialog-container").last
-            btn = dlg.get_by_role("button", name="Да", exact=False).first
-            if btn.count() > 0 and btn.is_visible():
-                btn.click()
-                self.page.wait_for_timeout(600)
-        except Exception:
-            pass
+        self.b.confirm_yes_if_any()
 
     # ---- UMUMIY -------------------------------------------------------------------------------
     def check_empty_save_blocked(self):
@@ -67,10 +60,8 @@ class WarehousePage:
         val = self.b.control(label).locator("input").first.input_value()
         if val.strip():
             return
-        try:
-            self.b.select_first(label, timeout=timeout)
-        except Exception:
-            print(f"  [склад] '{label}' varianti yo'q, o'tkazildi"); self.b._close_overlay()
+        self.b.optional(f"[склад] «{label}» varianti", lambda: self.b.select_first(label, timeout=timeout),
+                        on_skip=self.b._close_overlay)
 
     def fill_main(self, d: dict) -> str:
         """Barcha maydonlarni to'ldiradi. Hisoblangan Объ (м3) ni qaytaradi.

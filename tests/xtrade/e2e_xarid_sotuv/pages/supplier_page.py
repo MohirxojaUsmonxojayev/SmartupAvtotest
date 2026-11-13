@@ -11,7 +11,7 @@ Jonli tasdiqlangan (mohir@xan, 2026-11-03):
 """
 from playwright.sync_api import expect
 
-from utils.base_page import BasePage
+from utils.base_page import BasePage, warn
 
 
 class SupplierPage:
@@ -40,14 +40,7 @@ class SupplierPage:
         self.page.wait_for_timeout(1_500)
 
     def _confirm_yes_if_any(self):
-        try:
-            dlg = self.page.locator("[role=dialog], .cdk-dialog-container").last
-            btn = dlg.get_by_role("button", name="Да", exact=False).first
-            if btn.count() > 0 and btn.is_visible():
-                btn.click()
-                self.page.wait_for_timeout(600)
-        except Exception:
-            pass
+        self.b.confirm_yes_if_any()
 
     def _save(self):
         self.b.save()
@@ -66,15 +59,14 @@ class SupplierPage:
 
     def smart_search_smoke(self):
         """«Умный поиск» tugmasi bo'lsa bosib-yopib ko'radi (tolerant smoke)."""
-        try:
-            btn = self.page.get_by_role("button", name="Умный поиск", exact=False).first
-            if btn.count() > 0 and btn.is_visible():
-                btn.click()
-                self.page.wait_for_timeout(800)
-                self.page.keyboard.press("Escape")
-                self.page.wait_for_timeout(400)
-        except Exception:
-            print("  [умный поиск] tugma yo'q/ochilmadi, o'tkazildi")
+        btn = self.page.get_by_role("button", name="Умный поиск", exact=False).first
+        if not (btn.count() > 0 and btn.is_visible()):
+            warn("[умный поиск] tugma yo'q — o'tkazildi")
+            return
+        btn.click()
+        self.page.wait_for_timeout(800)
+        self.page.keyboard.press("Escape")
+        self.page.wait_for_timeout(400)
 
     def expect_vat_off(self, name: str):
         """Saqlangandan keyin qayta Изменить ochib НДС/Акциз = Нет ekanini tasdiqlaydi (Просмотр o'rnini bosadi)."""

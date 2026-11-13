@@ -22,7 +22,7 @@ import re
 
 from playwright.sync_api import expect
 
-from utils.base_page import BasePage
+from utils.base_page import BasePage, warn
 
 
 class SaleOrderPage:
@@ -124,33 +124,22 @@ class SaleOrderPage:
                      ttn: str | None = None, sf: str | None = None, number: str | None = None):
         """Тип оплаты, (ТТН/СФ ixtiyoriy), «Заказ» raqam (agar tahrirlansa), Статус → «Сохранить»."""
         self._next()  # ТМЦ → Завершение
-        try:
-            self._pick("Тип оплаты", payment_type)
-        except Exception:
-            print(f"  [sale] «Тип оплаты»={payment_type} tanlanmadi (default qoldi)")
-            self.b._close_overlay()
+        # Тип оплаты / Статус: avvalgi xatti-harakat (default qolishi mumkin) saqlangan, o'tkazilsa — warn (CODE-015).
+        self.b.optional(f"[sale] «Тип оплаты»={payment_type} (default qoldi)",
+                        lambda: self._pick("Тип оплаты", payment_type), on_skip=self.b._close_overlay)
         if ttn is not None:
-            try:
-                self.b.input(label="Номер товарно-транспортной накладной", value=ttn)
-            except Exception:
-                pass
+            self.b.optional("[sale] «Номер ТТН»",
+                            lambda: self.b.input(label="Номер товарно-транспортной накладной", value=ttn))
         if sf is not None:
-            try:
-                self.b.input(label="Номер счет-фактуры", value=sf)
-            except Exception:
-                pass
+            self.b.optional("[sale] «Номер счет-фактуры»", lambda: self.b.input(label="Номер счет-фактуры", value=sf))
         if number is not None:
-            try:
-                el = self.b.control("Заказ").locator("input").first
-                if el.is_editable():
-                    el.click(); el.press("ControlOrMeta+A"); el.press("Backspace"); el.fill(number)
-            except Exception:
-                pass
-        try:
-            self._pick("Статус", status, exact=True)
-        except Exception:
-            print(f"  [sale] «Статус»={status} tanlanmadi (default qoldi)")
-            self.b._close_overlay()
+            el = self.b.control("Заказ").locator("input").first
+            if el.is_editable():
+                el.click(); el.press("ControlOrMeta+A"); el.press("Backspace"); el.fill(number)
+            else:
+                warn(f"[sale] «Заказ» raqami tahrirlanmaydi — {number} yozilmadi")
+        self.b.optional(f"[sale] «Статус»={status} (default qoldi)",
+                        lambda: self._pick("Статус", status, exact=True), on_skip=self.b._close_overlay)
         # finalize
         form_url = self.page.url
         self.b.save()  # «Сохранить»
@@ -174,14 +163,7 @@ class SaleOrderPage:
         return None
 
     def _confirm_yes_if_any(self):
-        try:
-            dlg = self.page.locator("[role=dialog], .cdk-dialog-container").last
-            btn = dlg.get_by_role("button", name="Да", exact=False).first
-            if btn.count() > 0 and btn.is_visible():
-                btn.click()
-                self.page.wait_for_timeout(600)
-        except Exception:
-            pass
+        self.b.confirm_yes_if_any()
 
     # ---- tekshirish -----------------------------------------------------------------------------
     # Sotuv buyurtma ro'yxatida matnli «номер» ustuni YO'Q (ustunlar: ТМЦ/Номер ТТН/Источник/
@@ -314,11 +296,8 @@ class SaleOrderPage:
         self.page.goto(f"{self.base_url}{self.ARCHIVE_PATH}", wait_until="commit", timeout=60_000)
         self.page.wait_for_selector("smt-data-table", timeout=30_000)
         self.page.wait_for_timeout(1_500)
-        try:
-            self.b.search_list(client)
-            self.page.wait_for_timeout(2_000)
-        except Exception:
-            pass
+        self.b.search_list(client)
+        self.page.wait_for_timeout(2_000)
         row = self.page.locator("smt-data-table .smt-data-row").filter(has_text=order_id).first
         expect(row).to_be_visible(timeout=10_000)
         norm = re.sub(r"\s", "", row.inner_text() or "")

@@ -15,6 +15,7 @@ import allure
 import pytest
 from dotenv import load_dotenv
 from playwright.sync_api import sync_playwright, Browser, BrowserContext, Page, Playwright
+from playwright.sync_api import Error as PlaywrightError
 
 from config.servers import resolve_server
 from flows.auth_flow import authorize, logout, Session
@@ -118,8 +119,8 @@ def context(browser: Browser, request) -> Generator[BrowserContext, Any, None]:
     )
     try:
         ctx.tracing.stop(path=os.path.join(TRACE_DIR, f"{safe}.zip"))
-    except Exception:
-        pass
+    except PlaywrightError as e:
+        print(f"[conftest] trace saqlanmadi ({safe}): {e}")
     ctx.close()
 
 
@@ -157,8 +158,9 @@ def pytest_runtest_makereport(item, call):
                     name="page_html",
                     attachment_type=allure.attachment_type.HTML,
                 )
-            except Exception:
-                pass
+            except PlaywrightError as e:
+                # sahifa yopilgan/crash — biriktirish imkoni yo'q; test natijasi o'zgarmaydi
+                print(f"[conftest] yiqilgan test uchun screenshot/HTML olinmadi: {e}")
 
 
 # ======================================================================================================================
@@ -183,8 +185,8 @@ def auth(page: Page, server: dict) -> Generator[Session, Any, None]:
     yield session
     try:
         logout(page, server)
-    except Exception:
-        pass
+    except PlaywrightError as e:
+        print(f"[conftest] test oxirida logout bajarilmadi: {e}")
 
 
 # ======================================================================================================================
@@ -225,7 +227,8 @@ def save_data(request):
             with open(path, encoding="utf-8") as f:
                 try:
                     data = json.load(f)
-                except json.JSONDecodeError:
+                except json.JSONDecodeError as e:
+                    print(f"[save_data] {path} buzilgan JSON ({e}) — yangidan yoziladi")
                     data = {}
         data[key] = value
         with open(path, "w", encoding="utf-8") as f:
@@ -245,7 +248,8 @@ def load_data(request):
             with open(path, encoding="utf-8") as f:
                 try:
                     return json.load(f).get(key)
-                except json.JSONDecodeError:
+                except json.JSONDecodeError as e:
+                    print(f"[load_data] {path} buzilgan JSON ({e}) — «{key}» yo'q deb qaytariladi")
                     return None
         return None
 

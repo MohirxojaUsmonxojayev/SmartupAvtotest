@@ -29,8 +29,12 @@ belgilaydi (pytest alfavit bo'yicha yuritadi) — birgalikda to'liq biznes sikli
 
 ## Umumiy holat va sessiya
 - `e2e_page` — bitta brauzer sessiyasi (login + filial), barcha testlar birga ishlatadi (fixture `conftest.py`).
-- `e2e` — yaratilgan ID/raqamlar (`test-results/e2e_state.json` ga yoziladi) — yiqilgan joydan davom etish uchun.
-- `rdate` — yugurish sanasi `<DDMM>` (nomlarда `QA-E2E-...-<DDMM>`).
+- `e2e` — yaratilgan ID/raqamlar; session oxirida `.e2e-state/e2e_state.json` ga `{"rdate", "data"}` bo'lib yoziladi.
+- `rdate` — yugurish belgisi `<DDMMHHMM>` (nomlarda `QA-E2E-...-<DDMMHHMM>`), har run yangi.
+- Holat run'ga bog'langan (CODE-015): oddiy run har doim bo'sh holatdan boshlanadi (eski fayl e'tiborsiz).
+  Yiqilgan joydan davom ettirish — faqat o'sha run belgisi bilan:
+  `E2E_RESUME=<DDMMHHMM> pytest tests/xtrade/e2e_xarid_sotuv/test_12_sale_order.py …` (fayldagi rdate mos
+  kelmasa yoki fayl eski formatda bo'lsa — aniq xato).
 - Har qadamда qoldiq/summa/qarz **farq** sifatida assert qilinadi (TC-E2E-01…17 kutilgan raqamlar `data.py` da).
 
 ## Eslatma

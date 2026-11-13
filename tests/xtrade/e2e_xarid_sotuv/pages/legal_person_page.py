@@ -21,9 +21,10 @@ Jonli tasdiqlangan struktura (mohir@xan, 2026-11-02):
 """
 import datetime
 
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
 from playwright.sync_api import expect
 
-from utils.base_page import BasePage
+from utils.base_page import BasePage, warn
 
 
 class LegalPersonPage:
@@ -90,11 +91,9 @@ class LegalPersonPage:
         self.b.select_first("qa xyu")   # * majburiy (grid-dropdown: birinchi <li>)
         for lbl in ["Группа", "Категория", "Тип", "Характеристика AAA",
                     "Характеристика BBB", "Характеристика CCC"]:
-            try:
-                self.b.select_first(lbl, timeout=4_000)
-            except Exception:
-                print(f"  [характеристики] '{lbl}' — variant yo'q, o'tkazildi")
-                self.b._close_overlay()  # bo'sh dropdown overlay'ini yopamiz (keyingi amalni to'smasin)
+            # bo'sh dropdown overlay'i yopiladi (keyingi amalni to'smasin)
+            self.b.optional(f"[характеристики] «{lbl}» varianti", lambda lbl=lbl: self.b.select_first(lbl, timeout=4_000),
+                            on_skip=self.b._close_overlay)
 
     # ---- dialog helperlari ----------------------------------------------------------------------
     def _dlg(self):
@@ -163,8 +162,8 @@ class LegalPersonPage:
     def _wait_dialog_closed(self, timeout: int = 10_000):
         try:
             self._dlg().wait_for(state="hidden", timeout=timeout)
-        except Exception:
-            pass
+        except PlaywrightTimeout:
+            warn(f"[юрлицо] dialog {timeout} ms da yopilmadi")
         self.page.wait_for_timeout(500)
 
     # ---- tab dialoglar --------------------------------------------------------------------------
@@ -182,14 +181,13 @@ class LegalPersonPage:
     def add_contact(self, d: dict):
         dlg = self._open_tab_create("Контактные лица")
         self._d_input(dlg, "Ф.И.О.", d["contact_fio"])                 # *
-        try:
-            self._d_select_first(dlg, "Должность", timeout=4_000)
-        except Exception:
+        def _close():
             # «Должность» bo'sh (spec: «Добавить» bilan yaratiladi) — ochiq dropdown overlay'ini yopamiz
-            print("  [контакт] «Должность» varianti yo'q, o'tkazildi")
             self.page.keyboard.press("Escape")
             self.b._close_overlay()
             self.page.wait_for_timeout(300)
+        self.b.optional("[контакт] «Должность» varianti", lambda: self._d_select_first(dlg, "Должность", timeout=4_000),
+                        on_skip=_close)
         self._d_input(dlg, "Телефон", d["contact_phone"])
         self._d_date(dlg, "Дата рождения", d["contact_bday"])
         self._dialog_create_close()
@@ -237,22 +235,13 @@ class LegalPersonPage:
         self.b.open_tab("График доставки")
         self.page.wait_for_timeout(800)
         for day in ["Пн", "Вт", "Ср", "Чт", "Пт"]:
-            try:
-                self.page.locator("main").get_by_role("button", name=day, exact=True).first.click()
+            if self.b.optional(f"[график] «{day}»", lambda day=day: self.page.locator("main").get_by_role(
+                    "button", name=day, exact=True).first.click(timeout=5_000)):
                 self.page.wait_for_timeout(150)
-            except Exception:
-                print(f"  [график] '{day}' bosilmadi, o'tkazildi")
 
     # ---- saqlash / tekshirish -------------------------------------------------------------------
     def _confirm_yes_if_any(self):
-        try:
-            dlg = self.page.locator("[role=dialog], .cdk-dialog-container").last
-            btn = dlg.get_by_role("button", name="Да", exact=False).first
-            if btn.count() > 0 and btn.is_visible():
-                btn.click()
-                self.page.wait_for_timeout(600)
-        except Exception:
-            pass
+        self.b.confirm_yes_if_any()
 
     def save(self):
         self.b.save()

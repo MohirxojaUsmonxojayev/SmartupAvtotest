@@ -34,14 +34,7 @@ class ClientPage:
         self.page.wait_for_timeout(700)
 
     def _confirm_yes_if_any(self):
-        try:
-            dlg = self.page.locator("[role=dialog], .cdk-dialog-container").last
-            btn = dlg.get_by_role("button", name="Да", exact=False).first
-            if btn.count() > 0 and btn.is_visible():
-                btn.click()
-                self.page.wait_for_timeout(600)
-        except Exception:
-            pass
+        self.b.confirm_yes_if_any()
 
     def edit_and_save(self, name: str):
         """TC-07/2-3: «Изменить» ochib Тип клиента/Название to'ldirilganini tekshiradi va saqlaydi."""

@@ -44,14 +44,7 @@ class PurchasePage:
         self.page.wait_for_timeout(2_800)
 
     def _confirm_yes_if_any(self):
-        try:
-            dlg = self.page.locator("[role=dialog], .cdk-dialog-container").last
-            btn = dlg.get_by_role("button", name="Да", exact=False).first
-            if btn.count() > 0 and btn.is_visible():
-                btn.click()
-                self.page.wait_for_timeout(600)
-        except Exception:
-            pass
+        self.b.confirm_yes_if_any()
 
     def _date_main(self, label: str, value: str):
         el = self.b.control(label).locator("input").first
@@ -68,10 +61,8 @@ class PurchasePage:
         if not self.b.control("Шаблон операции").locator("input").first.input_value().strip():
             self.b.select_first("Шаблон операции")
             self.page.wait_for_timeout(400)
-        try:
-            self.b.input(label="Номер счет-фактуры", value=invoice_no)
-        except Exception:
-            print("  [закупка] «Номер счет-фактуры» topilmadi")
+        self.b.optional("[закупка] «Номер счет-фактуры»",
+                        lambda: self.b.input(label="Номер счет-фактуры", value=invoice_no))
         self._date_main("Дата счет-фактуры", datetime.date.today().strftime("%d.%m.%Y"))
         self._next()
 
@@ -85,13 +76,12 @@ class PurchasePage:
     # ---- Step 3 (Статус/Провести) ---------------------------------------------------------------
     def step3_finish(self, status: str = "Завершено"):
         """Статус = Завершено (default) → «Провести» (yoki «Сохранить»+«Провести»)."""
-        try:
-            cur = self.b.control("Статус").locator("input").first.input_value()
+        # Статус default bo'lishi mumkin (avvalgi xatti-harakat saqlangan); o'tkazilsa — warn (CODE-015: jim emas).
+        def _status():
+            cur = self.b.control("Статус").locator("input").first.input_value(timeout=6_000)
             if status.lower() not in (cur or "").lower():
                 self.b.select(label="Статус", option=status, exact=False, timeout=6_000)
-        except Exception:
-            print(f"  [закупка] Статус={status} (default qoldi)")
-            self.b._close_overlay()
+        self.b.optional(f"[закупка] «Статус»={status} (default qoldi)", _status, on_skip=self.b._close_overlay)
         # «Провести» — yakunlaydi (Завершено + qarz)
         provesti = self.page.get_by_role("button", name="Провести", exact=False)
         if provesti.count() > 0 and provesti.first.is_visible():

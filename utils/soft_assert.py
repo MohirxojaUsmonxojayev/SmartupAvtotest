@@ -1,4 +1,5 @@
 import allure
+from playwright.sync_api import Error as PlaywrightError
 
 
 class SoftAssert:
@@ -23,10 +24,7 @@ class SoftAssert:
         if condition:
             return
         self.failures.append(message)
-        try:
-            allure.attach(message, name="soft-fail", attachment_type=allure.attachment_type.TEXT)
-        except Exception:
-            pass
+        allure.attach(message, name="soft-fail", attachment_type=allure.attachment_type.TEXT)
         if self._page:
             try:
                 screenshot = self._page.screenshot(full_page=True)
@@ -40,8 +38,9 @@ class SoftAssert:
                     name=f"url: {message[:50]}",
                     attachment_type=allure.attachment_type.TEXT,
                 )
-            except Exception:
-                pass
+            except PlaywrightError as e:
+                # sahifa yopilgan/navigatsiyada — skrinshot olinmaydi, soft-fail baribir qayd etilgan
+                print(f"  [soft] skrinshot olinmadi: {e}")
 
     def assert_all(self) -> None:
         """Test oxirida chaqiriladi. Xatolar bo'lsa AssertionError chiqaradi."""
@@ -51,10 +50,7 @@ class SoftAssert:
             lines = [f"🔴 XATOLAR SONI: {len(self.failures)}"] + self.failures
             summary = "\n".join(lines)
 
-        try:
-            allure.attach(summary, name="Soft-assert yakuniy natija", attachment_type=allure.attachment_type.TEXT)
-        except Exception:
-            pass
+        allure.attach(summary, name="Soft-assert yakuniy natija", attachment_type=allure.attachment_type.TEXT)
 
         if self.failures:
             raise AssertionError(summary)

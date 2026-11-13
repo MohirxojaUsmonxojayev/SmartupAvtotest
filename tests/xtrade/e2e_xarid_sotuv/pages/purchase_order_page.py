@@ -46,14 +46,7 @@ class PurchaseOrderPage:
         self.page.wait_for_timeout(2_500)
 
     def _confirm_yes_if_any(self):
-        try:
-            dlg = self.page.locator("[role=dialog], .cdk-dialog-container").last
-            btn = dlg.get_by_role("button", name="Да", exact=False).first
-            if btn.count() > 0 and btn.is_visible():
-                btn.click()
-                self.page.wait_for_timeout(600)
-        except Exception:
-            pass
+        self.b.confirm_yes_if_any()
 
     # ---- Step 1 «Основное» ----------------------------------------------------------------------
     def step1_main(self):
@@ -115,28 +108,22 @@ class PurchaseOrderPage:
         price_inp.press("Tab")
         self.page.wait_for_timeout(1_000)
         # ИТОГО qiymati (grid row oxirgi hujayra yoki umumiy)
-        itogo = ""
-        try:
-            cell = grid.get_by_text(re.compile(r"[\d\s ]{5,}")).last
-            itogo = re.sub(r"\D", "", cell.inner_text() or "")
-        except Exception:
-            pass
+        itogo = []
+        self.b.optional("[order] ИТОГО qiymati", lambda: itogo.append(
+            re.sub(r"\D", "", grid.get_by_text(re.compile(r"[\d\s ]{5,}")).last.inner_text(timeout=10_000) or "")))
+        itogo = itogo[0] if itogo else ""
         self._next()
         return itogo
 
     # ---- Step 4 «Завершение» --------------------------------------------------------------------
     def step4_finish(self, number: str, status: str = "Принято"):
         """Номер заказа, Статус; «Завершить»/«Сохранить»."""
-        try:
-            self.b.input(label="Номер заказа", value=number)
-        except Exception:
-            print("  [order] «Номер заказа» topilmadi/o'zgarmas")
-        # Статус (ixtiyoriy — default bo'lishi mumkin)
-        try:
-            self.b.select(label="Статус", option=status, exact=False, timeout=6_000)
-        except Exception:
-            print(f"  [order] «Статус»={status} tanlanmadi (default qoldi)")
-            self.b._close_overlay()
+        self.b.optional("[order] «Номер заказа» (o'zgarmas bo'lishi mumkin)",
+                        lambda: self.b.input(label="Номер заказа", value=number))
+        # Статус (ixtiyoriy — default bo'lishi mumkin); o'tkazilsa — warn (CODE-015: jim emas)
+        self.b.optional(f"[order] «Статус»={status} (default qoldi)",
+                        lambda: self.b.select(label="Статус", option=status, exact=False, timeout=6_000),
+                        on_skip=self.b._close_overlay)
         # yakuniy tugma
         for name in ["Завершить", "Сохранить", "Далее"]:
             btn = self.page.get_by_role("button", name=name, exact=False)

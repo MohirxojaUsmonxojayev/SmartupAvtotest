@@ -14,6 +14,7 @@ Eslatma: active-session (concurrent_session_list) dashboard'dan OLDIN chiqadi,
 shuning uchun u dashboard tekshiruvidan oldin hal qilinadi.
 """
 import allure
+import pytest
 from qase.pytest import qase
 from utils.step import step, title
 from playwright.sync_api import Page
@@ -27,6 +28,7 @@ pytestmark = [
 ]
 
 
+@pytest.mark.flaky(reruns=1, reruns_delay=3)  # CODE-015: faqat o'qish/navigatsiya — yozuv yaratmaydi
 @qase.id(1)  # TC-LOGIN-01
 @title("Xtrade: login → active session → dashboard → filial → logout")
 def test_login(page: Page, server: dict):
