@@ -124,9 +124,10 @@ class SaleOrderPage:
                      ttn: str | None = None, sf: str | None = None, number: str | None = None):
         """Тип оплаты, (ТТН/СФ ixtiyoriy), «Заказ» raqam (agar tahrirlansa), Статус → «Сохранить»."""
         self._next()  # ТМЦ → Завершение
-        # Тип оплаты / Статус: avvalgi xatti-harakat (default qolishi mumkin) saqlangan, o'tkazilsa — warn (CODE-015).
-        self.b.optional(f"[sale] «Тип оплаты»={payment_type} (default qoldi)",
-                        lambda: self._pick("Тип оплаты", payment_type), on_skip=self.b._close_overlay)
+        # CODE-019 (jonli 14.11.2026, saqlamasdan): «Тип оплаты» — smt-data-select (input, default BO'SH; variantlar
+        # Наличные деньги / Перечисление / Терминал / Чековая книжка) → qat'iy _pick (qidiruv + expect_selected).
+        # TC-E2E-12 9-qadam: «Тип оплаты (Наличные)» — UI'dagi to'liq nomi «Наличные деньги».
+        self._pick("Тип оплаты", payment_type, exact=True)
         if ttn is not None:
             self.b.optional("[sale] «Номер ТТН»",
                             lambda: self.b.input(label="Номер товарно-транспортной накладной", value=ttn))
@@ -138,21 +139,31 @@ class SaleOrderPage:
                 el.click(); el.press("ControlOrMeta+A"); el.press("Backspace"); el.fill(number)
             else:
                 warn(f"[sale] «Заказ» raqami tahrirlanmaydi — {number} yozilmadi")
-        self.b.optional(f"[sale] «Статус»={status} (default qoldi)",
-                        lambda: self._pick("Статус", status, exact=True), on_skip=self.b._close_overlay)
-        # finalize
+        # «Статус» — smt-select (input yo'q; Черновик/Новый/В обработке/В ожидании/Отгружен/Доставлен/Архив;
+        # default «Новый»), qat'iy (CODE-019)
+        self.b.pick_select("Статус", status)
+        self._save_and_wait()
+
+    SAVE_TIMEOUT_S = 30
+
+    def _save_and_wait(self):
+        """«Сохранить» → (tasdiq bo'lsa «Да») → forma yopilishini kutadi (CODE-019: qat'iy 3,5 s o'rniga, ≤ 30 s;
+        CODE-017 oraliq run'da server sekinlashib spinner aylanib qolgan). Xato oynasi — AssertionError (CODE-012:
+        saqlash xatosi); 30 s da na yopildi, na xato — RuntimeError (muhit) + skrinshot."""
         form_url = self.page.url
-        self.b.save()  # «Сохранить»
-        self.page.wait_for_timeout(1_000)
-        self._confirm_yes_if_any()
-        self.page.wait_for_timeout(2_500)
-        # CODE-012: saqlash xatosi jim o'tib ketardi (keyin «ro'yxatda yo'q» bo'lib chiqardi) — aniq xabar
-        err = self._error_dialog_text()
-        if err:
-            raise AssertionError(f"Buyurtma saqlanmadi — xato oynasi: {err}")
-        if self.page.url == form_url:
-            self.page.screenshot(path="test-results/sale_order_save.png", full_page=True)
-            raise AssertionError(f"«Сохранить»dan keyin forma yopilmadi: {self.page.url} (test-results/sale_order_save.png)")
+        self.b.save()
+        for _ in range(self.SAVE_TIMEOUT_S * 2):
+            self.page.wait_for_timeout(500)
+            err = self._error_dialog_text()
+            if err:
+                raise AssertionError(f"Buyurtma saqlanmadi — xato oynasi: {err}")
+            if self.page.url != form_url:
+                self.page.wait_for_timeout(1_000)
+                return
+            self.b.confirm_yes_if_any()
+        self.page.screenshot(path="test-results/sale_order_save.png", full_page=True)
+        raise RuntimeError(f"«Сохранить»dan keyin {self.SAVE_TIMEOUT_S} s ichida forma yopilmadi va xato chiqmadi: "
+                           f"{self.page.url} (test-results/sale_order_save.png)")
 
     def _error_dialog_text(self) -> str | None:
         dlgs = self.page.locator("[role=dialog]:visible")
@@ -239,6 +250,11 @@ class SaleOrderPage:
         self.page.wait_for_timeout(1_200)
         self._confirm_yes_if_any()   # «Изменить статус на …?» → Да
         self.page.wait_for_timeout(2_500)
+
+    def expect_row_status(self, client: str, order_id: str, status: str):
+        """Ro'yxatda o'z qatori (ИД заказа) «Статус» katagida aynan `status` (CODE-019, BasePage.expect_row_status)."""
+        self._find_row(client, order_id)
+        self.b.expect_row_status(order_id, status)
 
     def expect_status(self, client: str, order_id: str, status: str):
         """ИД заказа bo'yicha qatorда kutilgan status borligini tekshiradi."""

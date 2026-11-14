@@ -44,11 +44,12 @@ def test_12_sale_order(e2e_page, e2e):
     with step(f"3 - Step3 «Завершение»: Тип оплаты «{ENV['payment_type']}», Статус Новый → Сохранить"):
         so.step3_finish(ENV["payment_type"], status="Новый")
 
-    with step("4 - Ro'yxatда buyurtma mavjud + Статус «Новый» + ИД olish"):
+    status = "Новый"
+    with step(f"4 - Ro'yxatda buyurtma: ИД olish + o'z qatorida Статус «{status}»", expected=f"Статус «{status}» (TC-12 11-qadam)"):
         so.expect_in_list(client)
-        status = so.latest_status(client)
-        assert status == "Новый", f"Buyurtma holati kutilgan «Новый», lekin «{status}»"
         order_id = so.capture_id(client)
+        assert order_id, f"«{client}» buyurtmasining ИД заказа o'qilmadi"
+        so.expect_row_status(client, order_id, status)
 
     # Zanjir identifikatori: matnli номер yo'q → «ИД заказа» (TC-13 status-transition uchun) + klient
     e2e["sale_order_id"] = order_id
