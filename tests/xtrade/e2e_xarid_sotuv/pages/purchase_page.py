@@ -76,12 +76,10 @@ class PurchasePage:
     # ---- Step 3 (Статус/Провести) ---------------------------------------------------------------
     def step3_finish(self, status: str = "Завершено"):
         """Статус = Завершено (default) → «Провести» (yoki «Сохранить»+«Провести»)."""
-        # Статус default bo'lishi mumkin (avvalgi xatti-harakat saqlangan); o'tkazilsa — warn (CODE-015: jim emas).
-        def _status():
-            cur = self.b.control("Статус").locator("input").first.input_value(timeout=6_000)
-            if status.lower() not in (cur or "").lower():
-                self.b.select(label="Статус", option=status, exact=False, timeout=6_000)
-        self.b.optional(f"[закупка] «Статус»={status} (default qoldi)", _status, on_skip=self.b._close_overlay)
+        # Статус — smt-select (Черновик/Новый/На таможне/В пути/Завершено; default «Завершено»), qat'iy (CODE-017)
+        if self.b.select_value("Статус") != status:
+            self.b.pick_select("Статус", status)
+        expect(self.b.control("Статус").locator("smt-select-trigger").first).to_have_text(status)
         # «Провести» — yakunlaydi (Завершено + qarz)
         provesti = self.page.get_by_role("button", name="Провести", exact=False)
         if provesti.count() > 0 and provesti.first.is_visible():
@@ -101,4 +99,4 @@ class PurchasePage:
         expect(table.get_by_text(supplier, exact=False).first).to_be_visible(timeout=10_000)
         formatted = f"{total:,}".replace(",", " ")
         expect(table.get_by_text(formatted, exact=False).first).to_be_visible(timeout=10_000)
-        expect(table.get_by_text(status, exact=False).first).to_be_visible(timeout=10_000)
+        self.b.expect_row_status(supplier, status)

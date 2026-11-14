@@ -75,12 +75,8 @@ class InputPage:
 
     # ---- Step 3 ---------------------------------------------------------------------------------
     def step3_finish(self, status: str = "Завершено"):
-        # Статус default bo'lishi mumkin (avvalgi xatti-harakat saqlangan); o'tkazilsa — warn (CODE-015: jim emas).
-        def _status():
-            cur = self.b.control("Статус").locator("input").first.input_value(timeout=6_000)
-            if status.lower() not in (cur or "").lower():
-                self.b.select(label="Статус", option=status, exact=False, timeout=6_000)
-        self.b.optional(f"[поступление] «Статус»={status} (default qoldi)", _status, on_skip=self.b._close_overlay)
+        # Статус — smt-select (Черновик/Новое/Принято/Завершено; default «Новое»), qat'iy (CODE-017)
+        self.b.pick_select("Статус", status)
         for name in ["Завершить", "Провести", "Сохранить"]:
             btn = self.page.get_by_role("button", name=name, exact=False)
             if btn.count() > 0 and btn.first.is_visible():
@@ -90,26 +86,6 @@ class InputPage:
         self._confirm_yes_if_any()
         self.page.wait_for_timeout(2_500)
 
-    def set_status_completed(self, number: str):
-        """Wizard поступлениени «Новое» holatida saqlaydi — ro'yxatда «Статус» → «Завершено» (qoldiq posted).
-        (TC-09 buyurtma status-transition kabi.)"""
-        self.open_list()
-        self.b.search_list(number)
-        self.page.wait_for_timeout(1_500)
-        novoe = self.page.locator("smt-data-table").get_by_text("Новое", exact=False)
-        if novoe.count() == 0:
-            return  # allaqachon Завершено
-        # grid status katakchasi «Новое» = dropdown trigger → menyu (Черновик/Принято/Завершено menuitem)
-        novoe.first.click()
-        self.page.wait_for_timeout(1_000)
-        item = self.page.get_by_role("menuitem", name="Завершено", exact=False)
-        if item.count() == 0:
-            item = self.page.locator(".cdk-overlay-container").get_by_text("Завершено", exact=False)
-        item.first.click()
-        self.page.wait_for_timeout(800)
-        self._confirm_yes_if_any()
-        self.page.wait_for_timeout(1_500)
-
     # ---- tekshirish -----------------------------------------------------------------------------
     def expect_in_list(self, number: str, status: str = "Завершено"):
         self.open_list()
@@ -117,4 +93,4 @@ class InputPage:
         self.page.wait_for_timeout(1_500)
         table = self.page.locator("smt-data-table")
         expect(table.get_by_text(number, exact=False).first).to_be_visible(timeout=10_000)
-        expect(table.get_by_text(status, exact=False).first).to_be_visible(timeout=10_000)
+        self.b.expect_row_status(number, status)

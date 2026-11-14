@@ -1,0 +1,6 @@
+# Dev vositalari (CODE-017): ishga tushirish uchun shart emas — faqat lokal statik tekshiruv.
+#   pip install -r requirements-dev.txt
+#   python -m pyflakes tests pages utils flows
+-r requirements.txt
+
+pyflakes==4.1.0

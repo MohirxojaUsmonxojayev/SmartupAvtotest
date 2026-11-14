@@ -33,11 +33,10 @@ def test_11_input(e2e_page, e2e, rdate):
     with step(f"2 - Step2 «Закупки»: {invoice} tanlash, Кол-во {qty} → Далее"):
         inp.step2_from_purchase(invoice, qty)
 
-    with step("3 - Step3: Завершить (Новое holatda saqlanadi)"):
+    with step("3 - Step3: Статус Новое → Завершено → «Завершить» → «Да»"):
         inp.step3_finish("Завершено")
 
-    with step("4 - Ro'yxatда «Статус» → Завершено (qoldiq posted)"):
-        inp.set_status_completed(number)
+    with step(f"4 - Ro'yxatda: {number} — Завершено", expected="Статус «Завершено» (TC-11 6-qadam)"):
         inp.expect_in_list(number, "Завершено")
 
     e2e["input_doc"] = number

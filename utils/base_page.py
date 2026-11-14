@@ -248,6 +248,35 @@ class BasePage:
         self.expect_selected(field, option)
         self._close_overlay()
 
+    def pick_select(self, label: str, option: str, *, timeout: int = 10_000):
+        """smt-select (qidiruvsiz, input YO'Q — masalan wizard «Статус»): trigger → ENG YANGI pane'dan aniq variant →
+        trigger matni = variant (qat'iy, CODE-017). Jonli (14.11.2026): qiymat smt-select-trigger ichidagi span'da."""
+        self._close_overlay()
+        trigger = self.control(label).locator("smt-select-trigger").first
+        expect(trigger).to_be_visible(timeout=timeout)
+        trigger.scroll_into_view_if_needed()
+        trigger.click()
+        option_el = self.page.locator(".cdk-overlay-pane").last.get_by_text(option, exact=True).first
+        expect(option_el).to_be_visible(timeout=timeout)
+        option_el.click()
+        expect(trigger).to_have_text(re.compile(rf"^\s*{re.escape(option)}\s*$"), timeout=timeout)
+        self._close_overlay()
+
+    def select_value(self, label: str) -> str:
+        """smt-select trigger'dagi joriy qiymat matni."""
+        return self.control(label).locator("smt-select-trigger").first.inner_text().strip()
+
+    def expect_row_status(self, row_text: str, status: str, *, timeout: int = 10_000):
+        """Ro'yxatda `row_text` li qatorning o'z katagida aynan `status` turadi (boshqa qator emas)."""
+        row = self.page.locator("smt-data-table .smt-data-row").filter(has_text=row_text)
+        expect(row.first).to_be_visible(timeout=timeout)
+        cell = row.first.locator("div.smt-cell").filter(has_text=re.compile(rf"^\s*{re.escape(status)}\s*$"))
+        try:
+            expect(cell.first).to_be_visible(timeout=timeout)
+        except AssertionError as e:
+            cells = [c.strip() for c in row.first.locator("div.smt-cell").all_inner_texts()]
+            raise AssertionError(f"«{row_text}» qatorida Статус «{status}» yo'q; qator: {cells}") from e
+
     def select_change(self, label: str, option: str, *, search: str | None = None,
                       exact: bool = True, timeout: int = 30_000):
         """To'la smt-data-select'ni (default qiymatli) o'zgartiradi: avval «×» bilan tozalab, keyin tanlaydi.

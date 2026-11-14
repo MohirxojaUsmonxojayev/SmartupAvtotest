@@ -11,7 +11,7 @@ Jonli tasdiqlangan (mohir@xan, 2026-11-03) — 4 qadam stepper (Основное
     ТМЦ» (Поиск ТМЦ) — ixtiyoriy. → «Далее».
   Step3 «Поставщик»: grid ustunlar Название/Ед.изм/Номер карточки/Кол-во/Цена/Скидка/НДС/ИТОГО.
     Цена kiritilsa ИТОГО = Кол-во×Цена avto. → «Далее».
-  Step4 «Завершение»: Номер заказа, Статус (default/«Принято»), Примечание → «Завершить»/«Сохранить».
+  Step4 «Завершение»: Номер заказа, Статус (smt-select: Черновик/Новый/Принят/Завершен/Отклонен; default «Новый») → «Завершить».
 """
 import datetime
 import re
@@ -116,14 +116,12 @@ class PurchaseOrderPage:
         return itogo
 
     # ---- Step 4 «Завершение» --------------------------------------------------------------------
-    def step4_finish(self, number: str, status: str = "Принято"):
+    def step4_finish(self, number: str, status: str = "Принят"):
         """Номер заказа, Статус; «Завершить»/«Сохранить»."""
         self.b.optional("[order] «Номер заказа» (o'zgarmas bo'lishi mumkin)",
                         lambda: self.b.input(label="Номер заказа", value=number))
-        # Статус (ixtiyoriy — default bo'lishi mumkin); o'tkazilsa — warn (CODE-015: jim emas)
-        self.b.optional(f"[order] «Статус»={status} (default qoldi)",
-                        lambda: self.b.select(label="Статус", option=status, exact=False, timeout=6_000),
-                        on_skip=self.b._close_overlay)
+        # Статус — smt-select (Черновик/Новый/Принят/Завершен/Отклонен; default «Новый»), qat'iy (CODE-017)
+        self.b.pick_select("Статус", status)
         # yakuniy tugma
         for name in ["Завершить", "Сохранить", "Далее"]:
             btn = self.page.get_by_role("button", name=name, exact=False)
@@ -134,27 +132,14 @@ class PurchaseOrderPage:
         self._confirm_yes_if_any()
         self.page.wait_for_timeout(2_500)
 
-    def set_status_accepted(self, number: str):
-        """Wizard buyurtmani «Новый» holatida saqlaydi — ro'yxatда «Статус» → «Принято» ga o'tkazamiz
-        (Закупка FAQAT Принято buyurtmadan yaratiladi). TC-08 request status-transition kabi."""
+    # ---- tekshirish -----------------------------------------------------------------------------
+    def expect_in_list(self, number: str, supplier: str, total: int, status: str = "Принято"):
+        """Ro'yxatda o'z qatori (Номер): Поставщик, Сумма, Статус (TC-09 10-qadam)."""
         self.open_list()
         self.b.search_list(number)
         self.page.wait_for_timeout(1_500)
-        novy = self.page.locator("smt-data-table").get_by_text("Новый", exact=False)
-        if novy.count() == 0:
-            return  # allaqachon Принято/boshqa holat
-        novy.first.click()
-        self.page.wait_for_timeout(800)
-        self.b.click_button("Статус", exact=False)
-        self.page.wait_for_timeout(800)
-        self.page.locator(".cdk-overlay-pane, [role=menu]").get_by_text("Принято", exact=True).first.click()
-        self.page.wait_for_timeout(800)
-        self._confirm_yes_if_any()
-        self.page.wait_for_timeout(1_500)
-
-    # ---- tekshirish -----------------------------------------------------------------------------
-    def expect_in_list(self, supplier: str, total: int):
-        self.open_list()
-        self.b.search_list(supplier)
-        self.page.wait_for_timeout(1_500)
-        expect(self.page.locator("smt-data-table").get_by_text(supplier, exact=False).first).to_be_visible(timeout=10_000)
+        row = self.page.locator("smt-data-table .smt-data-row").filter(has_text=number).first
+        expect(row).to_be_visible(timeout=10_000)
+        expect(row).to_contain_text(supplier, timeout=10_000)
+        expect(row).to_contain_text(f"{total:,}".replace(",", " "), timeout=10_000)
+        self.b.expect_row_status(number, status)

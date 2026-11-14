@@ -40,12 +40,13 @@ def test_09_purchase_order(e2e_page, e2e, rdate):
         itogo = po.step3_price(price, qty)
         assert itogo == str(total), f"ИТОГО kutilgan {total}, lekin '{itogo}'"
 
-    with step(f"4 - Step4 «Завершение»: Номер {number} → Завершить"):
-        po.step4_finish(number)
+    # Wizard «Статус» variantlari (jonli, 14.11.2026): Черновик/Новый/Принят/Завершен/Отклонен — yorliq «Принят»,
+    # TC-09 9-qadamda «Принято». Ro'yxat kutilgan natijasi TC bo'yicha «Принято» (o'zgarmagan) — CODE-017 Muammo.
+    with step(f"4 - Step4 «Завершение»: Номер {number}, Статус Принят(о) → Завершить"):
+        po.step4_finish(number, status="Принят")
 
-    with step("5 - Ro'yxatда «Статус» → Принято (Закупка uchun SHART)"):
-        po.set_status_accepted(number)
-        po.expect_in_list(supplier, total)
+    with step(f"5 - Ro'yxatda: {number} — {supplier}, {total}, Принято", expected="Статус «Принято» (TC-09 10-qadam)"):
+        po.expect_in_list(number, supplier, total, "Принято")
 
     e2e["purchase_order"] = number
     print(f"[E2E-09] Заказ на закупку: {number} — {supplier}, ИТОГО {total}")
