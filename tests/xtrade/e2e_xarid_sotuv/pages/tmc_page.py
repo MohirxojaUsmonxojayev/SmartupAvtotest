@@ -94,14 +94,17 @@ class TmcPage:
         self.page.wait_for_timeout(1_000)
 
     def fill_characteristics(self):
-        """Tab «Характеристики»: dropdownlarda birinchi qiymatlarni tanlaydi.
-        Ba'zi PG dropdownlari bo'sh bo'lishi mumkin — ular o'tkazib yuboriladi (log bilan)."""
+        """Tab «Характеристики»: dropdownlarda birinchi qiymatlarni tanlaydi (TC-01: har biridan birinchi qiymat).
+        CODE-022 (jonli 15.11.2026, saqlamasdan): Категория/My_Type/PG6–PG13 da variant bor → qat'iy.
+        «Торговая марка» ma'lumotnomasi BO'SH («Ничего не найдено») → optional; «Добавить» bilan umumiy
+        ma'lumotnomaga yozuv qo'shilmaydi (CLAUDE.md: begona sozlama o'zgartirilmaydi)."""
         self.b.open_tab("Характеристики")
         self.page.wait_for_timeout(1_000)
-        for lbl in ["Категория", "Торговая марка", "My_Type",
-                    "PG6", "PG7", "PG8", "PG9", "PG10", "PG11", "PG12", "PG13"]:
-            self.b.optional(f"[характеристики] «{lbl}» varianti", lambda lbl=lbl: self.b.select_first(lbl, timeout=4_000),
-                            on_skip=self.b._close_overlay)
+        for lbl in ["Категория", "My_Type", "PG6", "PG7", "PG8", "PG9", "PG10", "PG11", "PG12", "PG13"]:
+            self.b.select_first(lbl, timeout=10_000)
+        self.b.optional("[характеристики] «Торговая марка» varianti (ma'lumotnoma bo'sh)",
+                        lambda: self.b.select_first("Торговая марка", timeout=4_000),
+                        on_skip=self.b._close_overlay)
 
     # ---- tablar (dialog/upload — jonli aniqlangan) ----------------------------------------------
     def add_second_barcode(self, code: str):

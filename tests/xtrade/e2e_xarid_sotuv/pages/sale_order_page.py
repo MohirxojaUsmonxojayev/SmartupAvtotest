@@ -128,11 +128,11 @@ class SaleOrderPage:
         # Наличные деньги / Перечисление / Терминал / Чековая книжка) → qat'iy _pick (qidiruv + expect_selected).
         # TC-E2E-12 9-qadam: «Тип оплаты (Наличные)» — UI'dagi to'liq nomi «Наличные деньги».
         self._pick("Тип оплаты", payment_type, exact=True)
+        # ТТН / СФ — qat'iy (CODE-022; TC-12 9-qadam; jonli 15.11.2026: ikkala maydon 3-qadamda bor, tahrirlanadi)
         if ttn is not None:
-            self.b.optional("[sale] «Номер ТТН»",
-                            lambda: self.b.input(label="Номер товарно-транспортной накладной", value=ttn))
+            self.b.input(label="Номер товарно-транспортной накладной", value=ttn, expect_value=ttn)
         if sf is not None:
-            self.b.optional("[sale] «Номер счет-фактуры»", lambda: self.b.input(label="Номер счет-фактуры", value=sf))
+            self.b.input(label="Номер счет-фактуры", value=sf, expect_value=sf)
         if number is not None:
             el = self.b.control("Заказ").locator("input").first
             if el.is_editable():
@@ -201,15 +201,6 @@ class SaleOrderPage:
             if re.search(rf"(?<!\w){re.escape(st)}(?!\w)", txt):
                 return st
         return ""
-
-    def latest_status(self, client: str) -> str:
-        """Klient bo'yicha qidirib, eng yangi buyurtma qatorining Статус hujayrasini qaytaradi."""
-        self.open_list()
-        self.b.search_list(client)
-        self.page.wait_for_timeout(2_000)
-        row = self.page.locator("smt-data-table .smt-data-row").first
-        expect(row).to_be_visible(timeout=10_000)
-        return self._row_status(row)
 
     def capture_id(self, client: str) -> str:
         """Klient bo'yicha eng yangi buyurtma qatoridan «ИД заказа» (5+ xonali raqam) ni qaytaradi.

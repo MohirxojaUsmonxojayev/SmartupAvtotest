@@ -55,13 +55,17 @@ class WarehousePage:
         self.page.locator("main").get_by_text(text, exact=True).first.click()
         self.page.wait_for_timeout(300)
 
-    def _ensure_select(self, label: str, timeout: int = 5_000):
-        """smt-data-select'ni FAQAT bo'sh bo'lsa to'ldiradi (ba'zilari default bilan keladi)."""
+    def _ensure_select(self, label: str, timeout: int = 10_000, *, required: bool = True):
+        """smt-data-select'ni FAQAT bo'sh bo'lsa to'ldiradi (ba'zilari default bilan keladi).
+        required=True (CODE-022) — birinchi variant qat'iy tanlanadi; False — ma'lumotnoma bo'sh bo'lishi mumkin."""
         val = self.b.control(label).locator("input").first.input_value()
         if val.strip():
             return
-        self.b.optional(f"[склад] «{label}» varianti", lambda: self.b.select_first(label, timeout=timeout),
-                        on_skip=self.b._close_overlay)
+        if required:
+            self.b.select_first(label, timeout=timeout)
+            return
+        self.b.optional(f"[склад] «{label}» varianti (ma'lumotnoma bo'sh)",
+                        lambda: self.b.select_first(label, timeout=4_000), on_skip=self.b._close_overlay)
 
     def fill_main(self, d: dict) -> str:
         """Barcha maydonlarni to'ldiradi. Hisoblangan Объ (м3) ni qaytaradi.
@@ -89,8 +93,10 @@ class WarehousePage:
         self.b.input(label="Адрес", value=d["address"])
         self.b.input(label="Ориентир", value=d["orientir"])
         self.b.tree_select("Регион", d["region"])
-        self._ensure_select("Температурный режим")
-        self._ensure_select("Влажность помещения")
+        # CODE-022 (jonli 15.11.2026): ikkala ma'lumotnoma BO'SH («Ничего не найдено») → optional;
+        # «Добавить» bilan umumiy ma'lumotnomaga yozuv qo'shilmaydi (begona sozlama).
+        self._ensure_select("Температурный режим", required=False)
+        self._ensure_select("Влажность помещения", required=False)
         return got_vol
 
     # ---- saqlash / tekshirish -----------------------------------------------------------------

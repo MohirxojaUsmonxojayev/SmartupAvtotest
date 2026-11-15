@@ -107,19 +107,20 @@ class PurchaseOrderPage:
         price_inp.fill(str(price))
         price_inp.press("Tab")
         self.page.wait_for_timeout(1_000)
-        # ИТОГО qiymati (grid row oxirgi hujayra yoki umumiy)
-        itogo = []
-        self.b.optional("[order] ИТОГО qiymati", lambda: itogo.append(
-            re.sub(r"\D", "", grid.get_by_text(re.compile(r"[\d\s ]{5,}")).last.inner_text(timeout=10_000) or "")))
-        itogo = itogo[0] if itogo else ""
+        # ИТОГО qiymati (grid row oxirgi hujayra) — qat'iy (CODE-022): topilmasa expect yiqiladi;
+        # qiymat test_09 da TC-09 6-qadam (1 000 000) bilan solishtiriladi.
+        cell = grid.get_by_text(re.compile(r"[\d\s ]{5,}")).last
+        expect(cell).to_be_visible(timeout=10_000)
+        itogo = re.sub(r"\D", "", cell.inner_text() or "")
+        assert itogo, f"[order] ИТОГО bo'sh: {cell.inner_text()!r}"
         self._next()
         return itogo
 
     # ---- Step 4 «Завершение» --------------------------------------------------------------------
     def step4_finish(self, number: str, status: str = "Принят"):
         """Номер заказа, Статус; «Завершить»/«Сохранить»."""
-        self.b.optional("[order] «Номер заказа» (o'zgarmas bo'lishi mumkin)",
-                        lambda: self.b.input(label="Номер заказа", value=number))
+        # «Номер заказа» — qat'iy (CODE-022; TC-09 9-qadam): kiritiladi va qiymati tekshiriladi
+        self.b.input(label="Номер заказа", value=number, expect_value=number)
         # Статус — smt-select (Черновик/Новый/Принят/Завершен/Отклонен; default «Новый»), qat'iy (CODE-017)
         self.b.pick_select("Статус", status)
         # yakuniy tugma

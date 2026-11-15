@@ -121,8 +121,7 @@ class NaturalPersonPage:
         self.page.wait_for_timeout(800)
         self.b.select_first("Группа")        # *
         self.b.select_first("Категория")     # *
-        self.b.optional("[характеристики] «Тип» varianti", lambda: self.b.select_first("Тип", timeout=4_000),
-                        on_skip=self.b._close_overlay)
+        self.b.select_first("Тип", timeout=10_000)   # TC-04; CODE-022: run'larda variant bor → qat'iy
 
     # ---- dialog helperlari (TC-03 pattern) ------------------------------------------------------
     def _dlg(self):
@@ -226,10 +225,9 @@ class NaturalPersonPage:
     def fill_delivery_schedule(self):
         self.b.open_tab("График доставки")
         self.page.wait_for_timeout(800)
-        for day in ["Пн", "Вт", "Ср", "Чт", "Пт"]:
-            if self.b.optional(f"[график] «{day}»", lambda day=day: self.page.locator("main").get_by_role(
-                    "button", name=day, exact=True).first.click(timeout=5_000)):
-                self.page.wait_for_timeout(150)
+        for day in ["Пн", "Вт", "Ср", "Чт", "Пт"]:   # TC-04 (TC-03 kabi); CODE-022: qat'iy
+            self.page.locator("main").get_by_role("button", name=day, exact=True).first.click(timeout=10_000)
+            self.page.wait_for_timeout(150)
 
     # ---- saqlash / tekshirish -------------------------------------------------------------------
     def _confirm_yes_if_any(self):

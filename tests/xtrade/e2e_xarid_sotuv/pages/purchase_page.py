@@ -61,8 +61,8 @@ class PurchasePage:
         if not self.b.control("Шаблон операции").locator("input").first.input_value().strip():
             self.b.select_first("Шаблон операции")
             self.page.wait_for_timeout(400)
-        self.b.optional("[закупка] «Номер счет-фактуры»",
-                        lambda: self.b.input(label="Номер счет-фактуры", value=invoice_no))
+        # qat'iy (CODE-022; TC-10 3-qadam; jonli 15.11.2026: maydon bor, tahrirlanadi)
+        self.b.input(label="Номер счет-фактуры", value=invoice_no, expect_value=invoice_no)
         self._date_main("Дата счет-фактуры", datetime.date.today().strftime("%d.%m.%Y"))
         self._next()
 

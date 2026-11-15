@@ -11,7 +11,7 @@ import pytest
 
 from config.servers import resolve_server
 
-from .data import ENV, EXPECTED
+from .data import ENV, EXPECTED, names
 from .pages.sale_order_page import SaleOrderPage
 
 pytestmark = [pytest.mark.e2e]
@@ -19,7 +19,7 @@ pytestmark = [pytest.mark.e2e]
 
 @qase.id(13)  # TC-E2E-12
 @title("TC-E2E-12: Заказ (sotuv) — 3 qadam; Подбор Кол-во 30 → ИТОГО 450 000, Статус Новый")
-def test_12_sale_order(e2e_page, e2e):
+def test_12_sale_order(e2e_page, e2e, rdate):
     server = resolve_server("xtrade")
     tmc = e2e.get("tmc_name")
     client = e2e.get("natural_person")
@@ -41,8 +41,9 @@ def test_12_sale_order(e2e_page, e2e):
         itogo = so.step2_podbor(sklad, ENV["price_type_sell"], tmc, qty)
         assert itogo == str(total), f"ИТОГО kutilgan {total}, lekin '{itogo}'"
 
-    with step(f"3 - Step3 «Завершение»: Тип оплаты «{ENV['payment_type']}», Статус Новый → Сохранить"):
-        so.step3_finish(ENV["payment_type"], status="Новый")
+    ttn, sf = names(rdate)["sale_ttn"], names(rdate)["sale_sf"]
+    with step(f"3 - Step3 «Завершение»: Тип оплаты «{ENV['payment_type']}», ТТН {ttn}, СФ {sf}, Статус Новый → Сохранить"):
+        so.step3_finish(ENV["payment_type"], status="Новый", ttn=ttn, sf=sf)
 
     status = "Новый"
     with step(f"4 - Ro'yxatda buyurtma: ИД olish + o'z qatorida Статус «{status}»", expected=f"Статус «{status}» (TC-12 11-qadam)"):

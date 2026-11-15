@@ -46,8 +46,8 @@ class InputPage:
 
     # ---- Step 1 ---------------------------------------------------------------------------------
     def step1_main(self, number: str, warehouse: str):
-        self.b.optional("[поступление] «Номер» (o'zgarmas bo'lishi mumkin)",
-                        lambda: self.b.input(label="Номер", value=number))
+        # qat'iy (CODE-022; TC-11 2-qadam; jonli 15.11.2026: maydon bor, bo'sh, tahrirlanadi)
+        self.b.input(label="Номер", value=number, expect_value=number)
         # To'liq nom bilan qidiramiz: umumiy prefiks ro'yxatni toraytirmaydi, pastdagi variant esa
         # aylantirib bosilganda tanlanmay qoladi (maydonda yozilgan matn qolib ketadi).
         self.b.select_change("Склад", warehouse, search=warehouse, exact=False)

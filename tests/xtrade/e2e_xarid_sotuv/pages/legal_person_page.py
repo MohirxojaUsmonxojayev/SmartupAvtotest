@@ -89,11 +89,10 @@ class LegalPersonPage:
         self.b.open_tab("Характеристики")
         self.page.wait_for_timeout(800)
         self.b.select_first("qa xyu")   # * majburiy (grid-dropdown: birinchi <li>)
+        # CODE-022: TC-03 — har biridan birinchi qiymat; run'larda hammasida variant bor → qat'iy
         for lbl in ["Группа", "Категория", "Тип", "Характеристика AAA",
                     "Характеристика BBB", "Характеристика CCC"]:
-            # bo'sh dropdown overlay'i yopiladi (keyingi amalni to'smasin)
-            self.b.optional(f"[характеристики] «{lbl}» varianti", lambda lbl=lbl: self.b.select_first(lbl, timeout=4_000),
-                            on_skip=self.b._close_overlay)
+            self.b.select_first(lbl, timeout=10_000)
 
     # ---- dialog helperlari ----------------------------------------------------------------------
     def _dlg(self):
@@ -182,7 +181,8 @@ class LegalPersonPage:
         dlg = self._open_tab_create("Контактные лица")
         self._d_input(dlg, "Ф.И.О.", d["contact_fio"])                 # *
         def _close():
-            # «Должность» bo'sh (spec: «Добавить» bilan yaratiladi) — ochiq dropdown overlay'ini yopamiz
+            # CODE-022 (jonli 15.11.2026): «Должность» ma'lumotnomasi BO'SH («Ничего не найдено») → optional qoladi;
+            # «Добавить» bilan umumiy ma'lumotnomaga yozuv qo'shilmaydi (begona sozlama). Ochiq overlay yopiladi.
             self.page.keyboard.press("Escape")
             self.b._close_overlay()
             self.page.wait_for_timeout(300)
@@ -231,13 +231,12 @@ class LegalPersonPage:
                 inputs.nth(1).fill(av)
 
     def fill_delivery(self):
-        """График доставки: ish kunlari Пн–Пт ni belgilaydi (tolerant smoke)."""
+        """График доставки: ish kunlari Пн–Пт ni belgilaydi (TC-03; CODE-022: qat'iy — tugma topilmasa yiqiladi)."""
         self.b.open_tab("График доставки")
         self.page.wait_for_timeout(800)
         for day in ["Пн", "Вт", "Ср", "Чт", "Пт"]:
-            if self.b.optional(f"[график] «{day}»", lambda day=day: self.page.locator("main").get_by_role(
-                    "button", name=day, exact=True).first.click(timeout=5_000)):
-                self.page.wait_for_timeout(150)
+            self.page.locator("main").get_by_role("button", name=day, exact=True).first.click(timeout=10_000)
+            self.page.wait_for_timeout(150)
 
     # ---- saqlash / tekshirish -------------------------------------------------------------------
     def _confirm_yes_if_any(self):
