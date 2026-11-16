@@ -8,11 +8,11 @@ import os
 import re
 
 import pytest
-from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import Playwright
 
 from config.servers import resolve_server
 from flows.auth_flow import login, kill_active_session, dashboard_opened, switch_filial
+from utils import trace
 
 # DIQQAT: test-results/ ni pytest-playwright plugin'i har session boshida TOZALAYDI,
 # shuning uchun resume holati (session oxirida yozilib, keyingi session boshida o'qiladi)
@@ -100,7 +100,7 @@ def e2e_page(playwright: Playwright):
         ctx = browser.new_context(viewport={"width": 1920, "height": 1080})
     else:
         ctx = browser.new_context(no_viewport=True)
-    ctx.tracing.start(screenshots=True, snapshots=True, sources=True)
+    trace.begin(ctx, session=True)   # har test — alohida chunk, faqat yiqilgani saqlanadi (CODE-026)
     page = ctx.new_page()
 
     login(page, server)
@@ -110,10 +110,6 @@ def e2e_page(playwright: Playwright):
 
     yield page
 
-    os.makedirs("test-results/traces", exist_ok=True)
-    try:
-        ctx.tracing.stop(path="test-results/traces/e2e_xarid_sotuv.zip")
-    except PlaywrightError as e:
-        print(f"[e2e] trace saqlanmadi: {e}")
+    trace.end(ctx)
     ctx.close()
     browser.close()

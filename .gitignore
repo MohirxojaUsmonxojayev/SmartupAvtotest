@@ -31,6 +31,9 @@ playwright-report/
 # E2E resume holati (test-results tashqarisida — pytest-playwright uni tozalaydi)
 .e2e-state/
 
+# Runner qulflari (scripts/run.sh, CODE-026)
+.locks/
+
 # Allure
 allure-results/
 allure-report/

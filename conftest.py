@@ -18,14 +18,15 @@ from playwright.sync_api import sync_playwright, Browser, BrowserContext, Page, 
 from playwright.sync_api import Error as PlaywrightError
 
 from config.servers import resolve_server
+from config.shards import DEFAULT_PROFILE, PROFILE_ENV, SHARDS, ShardConfigError, active_profile, shard_credentials
 from flows.auth_flow import authorize, logout, Session
+from utils import trace
 
 load_dotenv()  # .env dan TELEGRAM_*, HEADLESS va h.k. o'qiladi
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-TRACE_DIR = "test-results/traces"
 
 
 def _is_headless() -> bool:
@@ -57,6 +58,34 @@ def pytest_addoption(parser):
         default=None,
         help="Default parolni almashtirish (masalan noto'g'ri data bilan test uchun).",
     )
+    parser.addoption(
+        "--profile",
+        action="store",
+        default=None,
+        choices=sorted(SHARDS),
+        help=f"Shard profili (config/shards.py): xtrade user + filial. Default {DEFAULT_PROFILE} "
+             f"(yoki env {PROFILE_ENV}) — hozirgi xatti-harakat.",
+    )
+
+
+def pytest_configure(config):
+    # Shard profili: --profile env'ga yoziladi — resolve_server("xtrade") hamma joyda shu profilni oladi.
+    profile = config.getoption("--profile")
+    if profile:
+        os.environ[PROFILE_ENV] = profile
+    try:
+        shard_credentials()     # noma'lum profil / .env da login-parol yo'q → shu yerda aniq xato
+    except ShardConfigError as e:
+        raise pytest.UsageError(str(e)) from e
+    config._qa_profile = active_profile()
+    # pytest-playwright har sessiya boshida --output papkasini TOZALAYDI; default `test-results` bo'lsa
+    # test-results/runs (scripts/run.sh natijalari) ham o'chardi → plugin artefaktlari alohida papkaga.
+    if getattr(config.option, "output", None) == "test-results":
+        config.option.output = os.path.join("test-results", "pw")
+
+
+def pytest_report_header(config):
+    return f"shard profili: {getattr(config, '_qa_profile', DEFAULT_PROFILE)}"
 
 
 @pytest.fixture
@@ -107,21 +136,21 @@ def context(browser: Browser, request) -> Generator[BrowserContext, Any, None]:
         ctx = browser.new_context(viewport={"width": 1920, "height": 1080})
     else:
         ctx = browser.new_context(no_viewport=True)
-    os.makedirs(TRACE_DIR, exist_ok=True)
-    ctx.tracing.start(screenshots=True, snapshots=True, sources=True)
+    trace.begin(ctx)
 
     yield ctx
 
-    safe = (
-        request.node.nodeid
-        .replace("/", "_").replace("\\", "_")
-        .replace("::", "__").replace("[", "_").replace("]", "_")
-    )
-    try:
-        ctx.tracing.stop(path=os.path.join(TRACE_DIR, f"{safe}.zip"))
-    except PlaywrightError as e:
-        print(f"[conftest] trace saqlanmadi ({safe}): {e}")
+    trace.finish(ctx, request.node)   # trace faqat yiqilgan/error testda saqlanadi (CODE-026)
     ctx.close()
+
+
+@pytest.fixture(autouse=True)
+def _trace_chunks(request):
+    """Sessiya-scoped kontekstlar (kz_page, e2e_page): har testga alohida trace chunk, faqat yiqilgani saqlanadi."""
+    request.node._qa_failed = False     # rerun (pytest-rerunfailures): oldingi urinish belgisi qolmasin
+    trace.chunks_start()
+    yield
+    trace.chunks_finish(request.node)
 
 
 @pytest.fixture
@@ -143,6 +172,8 @@ def pytest_runtest_makereport(item, call):
     """
     outcome = yield
     report = outcome.get_result()
+    if report.failed and report.when in ("setup", "call"):
+        item._qa_failed = True      # utils/trace.py: shu testning trace'i saqlanadi
     if report.when == "call" and report.failed:
         page = item.funcargs.get("page")
         if page is not None:
