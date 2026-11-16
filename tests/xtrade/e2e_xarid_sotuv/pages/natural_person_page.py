@@ -37,7 +37,7 @@ class NaturalPersonPage:
 
     # ---- navigatsiya ----------------------------------------------------------------------------
     def open_list(self):
-        self.page.goto(self.base_url + self.LIST_PATH, wait_until="commit", timeout=60_000)
+        self.b.goto_retry(self.base_url + self.LIST_PATH)   # CODE-024: ERR_ABORTED → 1 qayta urinish
         self.b.expect_form_open("Физическ")
         self.page.get_by_role("button", name="Создать", exact=True).first.wait_for(state="visible", timeout=30_000)
 
@@ -241,9 +241,7 @@ class NaturalPersonPage:
 
     def find_in_list(self, name: str):
         self.open_list()
-        self.b.search_list(name)
-        self.page.wait_for_timeout(1_500)
-        self.b.grid_row(name)
+        self.b.search_list_row(name)   # CODE-024: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
 
     def verify_in_list(self, name: str, code: str = "", gender: str = ""):
         """TC-04/3 «Просмотр»: natural person listда alohida «Просмотреть» amali YO'Q — grid qatorining
@@ -258,8 +256,6 @@ class NaturalPersonPage:
 
     def expect_client_created(self, name: str):
         """TC-04/4: «☑ Клиент» tufayli Справочники→Клиенты ro'yxatida paydo bo'ladi."""
-        self.page.goto(self.base_url + self.CLIENT_LIST, wait_until="commit", timeout=60_000)
+        self.b.goto_retry(self.base_url + self.CLIENT_LIST)
         self.page.get_by_role("button", name="Создать", exact=True).first.wait_for(state="visible", timeout=30_000)
-        self.b.search_list(name)
-        self.page.wait_for_timeout(1_500)
-        expect(self.page.locator("smt-data-table").get_by_text(name, exact=False).first).to_be_visible(timeout=15_000)
+        self.b.search_list_row(name)   # CODE-024: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)

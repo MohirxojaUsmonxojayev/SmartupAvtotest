@@ -186,9 +186,9 @@ class TmcPage:
         self.open_list()
         # grid toolbar yuklanishini kutamiz (async)
         self.page.get_by_role("button", name="Создать", exact=True).first.wait_for(state="visible", timeout=30_000)
-        self.b.search_list(name)
-        self.page.wait_for_timeout(2_000)
-        self.b.grid_row(name)
+        # CODE-024: javobga bog'langan (≤ 30 s, reload + 1 qayta qidiruv). Jonli 16.11: yangi ТМЦ qidiruvda (esearch)
+        # yaratilgandan keyin kechikib chiqadi — 2 run'da 7/9-qadam 5 s da yiqildi, bir necha daqiqadan so'ng 1,2 s da topildi.
+        self.b.search_list_row(name)
 
     def open_view(self, name: str):
         """Ro'yxatda qatorni ochib «Просмотр» ga o'tadi."""

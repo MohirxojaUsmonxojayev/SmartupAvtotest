@@ -21,12 +21,14 @@ Sahifa ochilgani signali: document.title "Smartup Online" (shell) dan forma nomi
 Eslatma: murakkab holatlar (tree-select, switch holati, confirm dialog) test yozishda
 jonli tasdiqlanadi — pastdagi izohlarга qarang.
 """
+import json
 import re
 import time
 
 import allure
 from playwright.sync_api import Locator, Page, expect
 from playwright.sync_api import TimeoutError as PlaywrightTimeout
+from playwright.sync_api import Error as PlaywrightError
 
 # Playwright expect() xatosi (element yo'q/ko'rinmadi) — AssertionError matni shu bilan boshlanadi.
 _PW_EXPECT = ("Locator expected", "Page expected")
@@ -435,6 +437,66 @@ class BasePage:
         box.fill(text)
         box.press("Enter")
         self.page.wait_for_timeout(1_500)
+
+    def goto_retry(self, url: str, *, timeout: int = 60_000) -> None:
+        """page.goto (wait_until=commit); faqat «net::ERR_ABORTED» (oldingi forma yopilib, navigatsiya ustma-ust tushganda —
+        CODE-022 1-run, TC-03) bo'lsa ogohlantirish bilan 1 marta qayta ochadi. Boshqa xatolar yuqoriga ko'tariladi."""
+        try:
+            self.page.goto(url, wait_until="commit", timeout=timeout)
+        except PlaywrightError as e:
+            if "ERR_ABORTED" not in str(e):
+                raise
+            warn(f"goto {url.split('/xtrade')[-1]}: net::ERR_ABORTED — 1 marta qayta ochiladi")
+            self.page.wait_for_timeout(2_000)
+            self.page.goto(url, wait_until="commit", timeout=timeout)
+
+    SEARCH_TIMEOUT_S = 30
+    SEARCH_RENDER_MS = 10_000
+
+    def search_list_row(self, text: str, *, timeout_s: int = SEARCH_TIMEOUT_S) -> Locator:
+        """Qidiruv JAVOBGA bog'langan (CODE-024): «Поиск...» → Enter → `POST …<ro'yxat>:table` (so'rov tanasida `text`)
+        javobini kutadi, so'ng grid'da `text` qatori chizilishini. Jonli (16.11.2026): javob ~0,3 s, qator ~0,5 s.
+          - javob kelmadi / 200 emas            → RuntimeError (muhit);
+          - javob keldi, qator chiqmadi         → sahifa yangilanib (reload) qidiruv 1 marta qayta yuboriladi
+                                                  (ogohlantirish bilan; jonli: bir xil matn bilan Enter qayta so'rov
+                                                  yubormaydi);
+          - qayta qidiruvda ham yo'q            → AssertionError (yozuv ro'yxatda yo'q).
+        Umumiy vaqt ≤ timeout_s. Global rerun emas. Qaytaradi: topilgan qator (Locator)."""
+        needle = json.dumps(text)[1:-1]   # so'rov tanasida JSON-escape ko'rinishi
+
+        def is_search(resp) -> bool:
+            req = resp.request
+            body = req.post_data or ""
+            return req.method == "POST" and resp.url.split("?")[0].endswith(":table") and (text in body or needle in body)
+
+        deadline = time.monotonic() + timeout_s
+        box = self.page.get_by_placeholder("Поиск...").first
+        row = self.page.locator("smt-data-table").get_by_text(text, exact=False).first
+        for attempt in (1, 2):
+            left_ms = max(int((deadline - time.monotonic()) * 1000), 1_000)
+            expect(box).to_be_visible(timeout=left_ms)
+            self.page.wait_for_timeout(500)   # ro'yxatning boshlang'ich yuklanishi qidiruv javobini bosib ketmasin
+            left_ms = max(int((deadline - time.monotonic()) * 1000), 1_000)
+            try:
+                with self.page.expect_response(is_search, timeout=left_ms) as info:
+                    box.fill(text)
+                    box.press("Enter")
+            except PlaywrightTimeout as e:
+                raise RuntimeError(f"Ro'yxat qidiruvi «{text}»: {left_ms // 1000} s ichida «:table» javobi kelmadi "
+                                   f"({attempt}-urinish, url={self.page.url})") from e
+            resp = info.value
+            if resp.status != 200:
+                raise RuntimeError(f"Ro'yxat qidiruvi «{text}»: {resp.url.split('/xtrade')[-1]} → {resp.status}")
+            left_ms = max(int((deadline - time.monotonic()) * 1000), 1_000)
+            try:
+                expect(row).to_be_visible(timeout=min(self.SEARCH_RENDER_MS, left_ms))
+                return row
+            except AssertionError:
+                if attempt == 2:
+                    break
+                warn(f"Ro'yxat qidiruvi «{text}»: javob 200, lekin qator chiqmadi — sahifa yangilanib qayta qidiriladi")
+                self.page.reload(wait_until="commit", timeout=60_000)
+        raise AssertionError(f"«{text}» ro'yxatda yo'q: 2 ta qidiruv javobi (200) keldi, qator chiqmadi (url={self.page.url})")
 
     def grid_row(self, text: str) -> Locator:
         """smt-data-table ichida `text` ni o'z ichiga olgan qatorni (cell) qaytaradi."""
