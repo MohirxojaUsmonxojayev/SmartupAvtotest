@@ -31,8 +31,7 @@ class SupplierPage:
 
     def open_edit(self, name: str):
         self.open_list()
-        self.b.search_list(name)
-        self.page.wait_for_timeout(1_500)
+        self.b.search_list_row(name)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
         self.b.grid_row(name).click()
         self.page.wait_for_timeout(700)
         self.b.click_button("Изменить", exact=False)
@@ -86,8 +85,7 @@ class SupplierPage:
         (Заказ на закупку'da ta'minotchi tanlash uchun SHART — spec TC-05/6.)"""
         self.page.goto(self.base_url + self.TMC_LIST, wait_until="commit", timeout=60_000)
         self.page.get_by_role("button", name="Создать", exact=True).first.wait_for(state="visible", timeout=30_000)
-        self.b.search_list(tmc)
-        self.page.wait_for_timeout(1_500)
+        self.b.search_list_row(tmc)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
         self.b.grid_row(tmc).click()
         self.page.wait_for_timeout(700)
         self.b.click_button("Изменить", exact=False)
@@ -117,8 +115,7 @@ class SupplierPage:
         """ТМЦ Изменित ochib «Поставщики» da ta'minotchi borligini tasdiqlaydi."""
         self.page.goto(self.base_url + self.TMC_LIST, wait_until="commit", timeout=60_000)
         self.page.get_by_role("button", name="Создать", exact=True).first.wait_for(state="visible", timeout=30_000)
-        self.b.search_list(tmc)
-        self.page.wait_for_timeout(1_500)
+        self.b.search_list_row(tmc)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
         self.b.grid_row(tmc).click()
         self.page.wait_for_timeout(700)
         self.b.click_button("Изменить", exact=False)

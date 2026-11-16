@@ -28,8 +28,7 @@ class ClientPage:
 
     def _select_row(self, name: str):
         self.open_list()
-        self.b.search_list(name)
-        self.page.wait_for_timeout(1_500)
+        self.b.search_list_row(name)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
         self.b.grid_row(name).click()
         self.page.wait_for_timeout(700)
 

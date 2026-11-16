@@ -93,8 +93,7 @@ class PurchasePage:
     # ---- tekshirish -----------------------------------------------------------------------------
     def expect_in_list(self, supplier: str, total: int, status: str = "Завершено"):
         self.open_list()
-        self.b.search_list(supplier)
-        self.page.wait_for_timeout(1_500)
+        self.b.search_list_row(supplier)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
         table = self.page.locator("smt-data-table")
         expect(table.get_by_text(supplier, exact=False).first).to_be_visible(timeout=10_000)
         formatted = f"{total:,}".replace(",", " ")

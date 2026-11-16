@@ -127,8 +127,7 @@ class PurchaseRequestPage:
     def set_status_accepted(self, number: str):
         """Ro'yxатда qatorни tanlab «Статус» → «Принято» (tasdiq «Да»)."""
         self.open_list()
-        self.b.search_list(number)
-        self.page.wait_for_timeout(1_500)
+        self.b.search_list_row(number)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
         self.b.grid_row(number).click()
         self.page.wait_for_timeout(800)
         self.b.click_button("Статус", exact=False)
@@ -140,16 +139,14 @@ class PurchaseRequestPage:
 
     def expect_in_list(self, number: str, status_text: str = ""):
         self.open_list()
-        self.b.search_list(number)
-        self.page.wait_for_timeout(1_500)
+        self.b.search_list_row(number)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
         expect(self.page.locator("smt-data-table").get_by_text(number, exact=False).first).to_be_visible(timeout=10_000)
         if status_text:
             expect(self.page.locator("smt-data-table").get_by_text(status_text, exact=False).first).to_be_visible(timeout=10_000)
 
     def open_view(self, number: str, tmc: str, qty: int):
         self.open_list()
-        self.b.search_list(number)
-        self.page.wait_for_timeout(1_500)
+        self.b.search_list_row(number)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
         self.b.grid_row(number).click()
         self.page.wait_for_timeout(700)
         self.b.click_button("Просмотреть", exact=False)

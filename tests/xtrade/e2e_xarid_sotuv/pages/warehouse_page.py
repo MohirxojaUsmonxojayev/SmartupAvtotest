@@ -108,8 +108,7 @@ class WarehousePage:
 
     def find_in_list(self, name: str):
         self.open_list()
-        self.b.search_list(name)
-        self.page.wait_for_timeout(1_500)
+        self.b.search_list_row(name)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
         self.b.grid_row(name)
 
     def open_view(self, name: str):

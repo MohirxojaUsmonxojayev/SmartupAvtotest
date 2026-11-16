@@ -206,8 +206,7 @@ class SaleOrderPage:
         """Klient bo'yicha eng yangi buyurtma qatoridan «ИД заказа» (5+ xonali raqam) ni qaytaradi.
         Статус-o'zgartirishда buyurtmani aniq nishonlash uchun (bir klientда bir necha buyurtma bo'lsa)."""
         self.open_list()
-        self.b.search_list(client)
-        self.page.wait_for_timeout(2_000)
+        self.b.search_list_row(client)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
         row = self.page.locator("smt-data-table .smt-data-row").first
         expect(row).to_be_visible(timeout=10_000)
         m = re.search(r"\d{5,}", (row.inner_text() or "").replace(" ", "").replace(" ", ""))
@@ -221,8 +220,7 @@ class SaleOrderPage:
         """Klient bo'yicha qidirib (ro'yxat qidiruvi ИД заказа BO'YICHA ishlamaydi!), qatorni
         «ИД заказа» matni bilan filtrlab topadi."""
         self.open_list()
-        self.b.search_list(client)
-        self.page.wait_for_timeout(2_000)
+        self.b.search_list_row(client)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
         row = self.page.locator("smt-data-table .smt-data-row").filter(has_text=order_id).first
         expect(row).to_be_visible(timeout=10_000)
         return row
@@ -303,8 +301,7 @@ class SaleOrderPage:
         self.page.goto(f"{self.base_url}{self.ARCHIVE_PATH}", wait_until="commit", timeout=60_000)
         self.page.wait_for_selector("smt-data-table", timeout=30_000)
         self.page.wait_for_timeout(1_500)
-        self.b.search_list(client)
-        self.page.wait_for_timeout(2_000)
+        self.b.search_list_row(client)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
         row = self.page.locator("smt-data-table .smt-data-row").filter(has_text=order_id).first
         expect(row).to_be_visible(timeout=10_000)
         norm = re.sub(r"\s", "", row.inner_text() or "")

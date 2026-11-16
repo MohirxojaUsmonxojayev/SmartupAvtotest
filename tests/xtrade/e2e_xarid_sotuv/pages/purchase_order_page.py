@@ -137,8 +137,7 @@ class PurchaseOrderPage:
     def expect_in_list(self, number: str, supplier: str, total: int, status: str = "Принято"):
         """Ro'yxatda o'z qatori (Номер): Поставщик, Сумма, Статус (TC-09 10-qadam)."""
         self.open_list()
-        self.b.search_list(number)
-        self.page.wait_for_timeout(1_500)
+        self.b.search_list_row(number)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
         row = self.page.locator("smt-data-table .smt-data-row").filter(has_text=number).first
         expect(row).to_be_visible(timeout=10_000)
         expect(row).to_contain_text(supplier, timeout=10_000)

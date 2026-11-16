@@ -89,8 +89,7 @@ class InputPage:
     # ---- tekshirish -----------------------------------------------------------------------------
     def expect_in_list(self, number: str, status: str = "Завершено"):
         self.open_list()
-        self.b.search_list(number)
-        self.page.wait_for_timeout(1_500)
+        self.b.search_list_row(number)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
         table = self.page.locator("smt-data-table")
         expect(table.get_by_text(number, exact=False).first).to_be_visible(timeout=10_000)
         self.b.expect_row_status(number, status)
