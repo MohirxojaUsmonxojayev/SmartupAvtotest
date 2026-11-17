@@ -17,6 +17,8 @@ from playwright.sync_api import expect
 
 from utils.base_page import BasePage, warn
 
+from ._grid import click_row_button
+
 FILES_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "files")
 
 
@@ -193,9 +195,8 @@ class TmcPage:
     def open_view(self, name: str):
         """Ro'yxatda qatorni ochib «Просмотр» ga o'tadi."""
         self.find_in_list(name)
-        self.b.grid_row(name).click()
-        self.page.wait_for_timeout(500)
-        self.b.click_button("Просмотр", exact=False)
+        # CODE-037: qator tanlanishi va «Просмотр» tugmasi kutiladi (≤ 15 s, 1 qayta bosish) — 5 s lik expect emas
+        click_row_button(self.b, name, "Просмотр")
         self.page.wait_for_timeout(2_000)
         # Просмотр ochilganini tekshiramiz: nom ko'rinadi YOKI list'dan ketdik (view URL)
         name_visible = self.page.get_by_text(name, exact=False).first.is_visible()
