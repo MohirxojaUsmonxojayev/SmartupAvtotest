@@ -17,6 +17,8 @@ from playwright.sync_api import expect
 
 from utils.base_page import BasePage
 
+from ._grid import click_row_button
+
 
 class PurchaseRequestPage:
     LIST_PATH = "/a2/anor/mkw/purchase/purchase_request_list"
@@ -128,9 +130,7 @@ class PurchaseRequestPage:
         """Ro'yxатда qatorни tanlab «Статус» → «Принято» (tasdiq «Да»)."""
         self.open_list()
         self.b.search_list_row(number)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
-        self.b.grid_row(number).click()
-        self.page.wait_for_timeout(800)
-        self.b.click_button("Статус", exact=False)
+        click_row_button(self.b, number, "Статус")      # CODE-043: qator tanlanishi + tugma (≤ 15 s)
         self.page.wait_for_timeout(800)
         self.page.locator(".cdk-overlay-pane, [role=menu]").get_by_text("Принято", exact=False).first.click()
         self.page.wait_for_timeout(800)
@@ -147,9 +147,7 @@ class PurchaseRequestPage:
     def open_view(self, number: str, tmc: str, qty: int):
         self.open_list()
         self.b.search_list_row(number)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
-        self.b.grid_row(number).click()
-        self.page.wait_for_timeout(700)
-        self.b.click_button("Просмотреть", exact=False)
+        click_row_button(self.b, number, "Просмотреть")      # CODE-043: qator tanlanishi + tugma (≤ 15 s)
         self.page.wait_for_timeout(2_000)
         # ТМЦ pozitsiyalari alohida tab/bo'limda bo'lishi mumkin
         for tabname in ["ТМЦ", "Позиции", "Товары"]:

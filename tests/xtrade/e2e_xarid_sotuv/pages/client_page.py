@@ -12,6 +12,8 @@ from playwright.sync_api import expect
 
 from utils.base_page import BasePage
 
+from ._grid import click_row_button
+
 
 class ClientPage:
     LIST_PATH = "/a2/anor/mrf/client_list"
@@ -26,19 +28,18 @@ class ClientPage:
         self.page.get_by_role("button", name="Создать", exact=True).first.wait_for(state="visible", timeout=30_000)
         self.page.wait_for_timeout(800)
 
-    def _select_row(self, name: str):
+    def _row_button(self, name: str, button: str):
+        """Ro'yxatda qatorni topib, toolbar tugmasini bosadi (CODE-043: qator tanlanishi + tugma ≤ 15 s)."""
         self.open_list()
         self.b.search_list_row(name)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
-        self.b.grid_row(name).click()
-        self.page.wait_for_timeout(700)
+        click_row_button(self.b, name, button)
 
     def _confirm_yes_if_any(self):
         self.b.confirm_yes_if_any()
 
     def edit_and_save(self, name: str):
         """TC-07/2-3: «Изменить» ochib Тип клиента/Название to'ldirilganini tekshiradi va saqlaydi."""
-        self._select_row(name)
-        self.b.click_button("Изменить", exact=False)
+        self._row_button(name, "Изменить")
         self.b.expect_form_open("изменени")
         self.page.wait_for_timeout(1_500)
         # Название (mijoz) bo'sh emas — avto-yaratilgan client
@@ -51,8 +52,7 @@ class ClientPage:
 
     def view_and_verify(self, name: str):
         """TC-07/4: «Просмотреть» → tablar (Основная/Задачи/История) + Название ko'rinadi."""
-        self._select_row(name)
-        self.b.click_button("Просмотреть", exact=False)
+        self._row_button(name, "Просмотреть")
         self.b.expect_form_open("просмотр")
         self.page.wait_for_timeout(1_500)
         for tab in ["Основная информация", "Задачи", "История изменений"]:

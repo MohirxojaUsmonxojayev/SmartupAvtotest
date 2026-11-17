@@ -227,9 +227,7 @@ class TmcPage:
             uchun «Показать все» filtri yoqilib, qidirib topiladi."""
         # --- Неактивный (qator hozircha faol, default ro'yxatda) ---
         self.find_in_list(name)
-        self.b.grid_row(name).click()
-        self.page.wait_for_timeout(800)
-        self.b.click_button("Неактивный", exact=False)
+        click_row_button(self.b, name, "Неактивный")      # CODE-043: qator tanlanishi + tugma (≤ 15 s)
         self._confirm_yes()
         self.page.wait_for_timeout(1_500)
         # --- qayta Активный: «Показать все» bilan nofaolni topib ---
@@ -238,9 +236,7 @@ class TmcPage:
         self._show_all_in_list()
         self.b.search_list(name)
         self.page.wait_for_timeout(1_500)
-        self.b.grid_row(name).click()
-        self.page.wait_for_timeout(800)
-        self.b.click_button("Активный", exact=False)
+        click_row_button(self.b, name, "Активный")      # CODE-043: qator tanlanishi + tugma (≤ 15 s)
         self._confirm_yes()
         self.page.wait_for_timeout(1_500)
         # tasdiq: endi aktiv → DEFAULT (faol) ro'yxatda qayta ko'rinadi (zanjir uchun SHART)
@@ -249,9 +245,7 @@ class TmcPage:
     def edit_order_no(self, name: str, new_value: str):
         """«Изменить» → Порядковый номер o'zgartirib saqlaydi."""
         self.find_in_list(name)
-        self.b.grid_row(name).click()
-        self.page.wait_for_timeout(500)
-        self.b.click_button("Изменить", exact=False)
+        click_row_button(self.b, name, "Изменить")      # CODE-043: qator tanlanishi + tugma (≤ 15 s)
         self.b.expect_form_open()
         self.b.input(label="Порядковый номер", value=new_value)
         self.save()

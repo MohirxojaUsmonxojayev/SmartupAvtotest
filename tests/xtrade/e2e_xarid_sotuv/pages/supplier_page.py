@@ -13,6 +13,8 @@ from playwright.sync_api import expect
 
 from utils.base_page import BasePage, warn
 
+from ._grid import click_row_button
+
 
 class SupplierPage:
     LIST_PATH = "/a2/anor/mkw/supplier_list"
@@ -32,9 +34,7 @@ class SupplierPage:
     def open_edit(self, name: str):
         self.open_list()
         self.b.search_list_row(name)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
-        self.b.grid_row(name).click()
-        self.page.wait_for_timeout(700)
-        self.b.click_button("Изменить", exact=False)
+        click_row_button(self.b, name, "Изменить")      # CODE-043: qator tanlanishi + tugma (≤ 15 s)
         self.b.expect_form_open("изменени")
         self.page.wait_for_timeout(1_500)
 
@@ -86,9 +86,7 @@ class SupplierPage:
         self.page.goto(self.base_url + self.TMC_LIST, wait_until="commit", timeout=60_000)
         self.page.get_by_role("button", name="Создать", exact=True).first.wait_for(state="visible", timeout=30_000)
         self.b.search_list_row(tmc)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
-        self.b.grid_row(tmc).click()
-        self.page.wait_for_timeout(700)
-        self.b.click_button("Изменить", exact=False)
+        click_row_button(self.b, tmc, "Изменить")      # CODE-043: qator tanlanishi + tugma (≤ 15 s)
         self.b.expect_form_open("изменени")
         self.page.wait_for_timeout(1_500)
         # «Поставщики» multiselect: trigger → qidiruv → variant.
@@ -116,9 +114,7 @@ class SupplierPage:
         self.page.goto(self.base_url + self.TMC_LIST, wait_until="commit", timeout=60_000)
         self.page.get_by_role("button", name="Создать", exact=True).first.wait_for(state="visible", timeout=30_000)
         self.b.search_list_row(tmc)   # CODE-034: javobga bog'langan (≤ 30 s, 1 qayta qidiruv)
-        self.b.grid_row(tmc).click()
-        self.page.wait_for_timeout(700)
-        self.b.click_button("Изменить", exact=False)
+        click_row_button(self.b, tmc, "Изменить")      # CODE-043: qator tanlanishi + tugma (≤ 15 s)
         self.b.expect_form_open("изменени")
         self.page.wait_for_timeout(1_500)
         expect(self.b.control("Поставщики").get_by_text(supplier, exact=False).first).to_be_visible(timeout=10_000)

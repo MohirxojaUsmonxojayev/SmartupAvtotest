@@ -16,6 +16,8 @@ from playwright.sync_api import expect
 
 from utils.base_page import BasePage
 
+from ._grid import click_row_button
+
 
 class WarehousePage:
     LIST_PATH = "/a2/anor/mkw/warehouse_list"
@@ -113,13 +115,8 @@ class WarehousePage:
 
     def open_view(self, name: str):
         self.find_in_list(name)
-        self.b.grid_row(name).click()
-        self.page.wait_for_timeout(500)
-        for label in ["Просмотреть", "Просмотр"]:
-            btn = self.page.get_by_role("button", name=label, exact=False)
-            if btn.count() > 0 and btn.first.is_visible():
-                btn.first.click()
-                break
+        # CODE-043: qator tanlanishi + tugma (≤ 15 s). «Просмотр» (exact=False) «Просмотреть» ga ham mos keladi.
+        click_row_button(self.b, name, "Просмотр")
         self.page.wait_for_timeout(2_000)
         assert self.page.get_by_text(name, exact=False).first.is_visible() \
             or "warehouse_view" in self.page.url, \

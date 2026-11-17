@@ -26,6 +26,8 @@ from playwright.sync_api import expect
 
 from utils.base_page import BasePage, warn
 
+from ._grid import click_row_button
+
 
 class LegalPersonPage:
     LIST_PATH = "/a2/anor/mr/person/legal_person_list"
@@ -254,9 +256,7 @@ class LegalPersonPage:
 
     def open_view(self, name: str):
         self.find_in_list(name)
-        self.b.grid_row(name).click()
-        self.page.wait_for_timeout(500)
-        self.b.click_button("Просмотреть", exact=False)
+        click_row_button(self.b, name, "Просмотреть")      # CODE-043: qator tanlanishi + tugma (≤ 15 s)
         self.page.wait_for_timeout(2_000)
         assert self.page.get_by_text(name, exact=False).first.is_visible() \
             or "legal_person_view" in self.page.url, \
