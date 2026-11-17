@@ -451,6 +451,23 @@ class BasePage:
             self.page.goto(url, wait_until="commit", timeout=timeout)
 
     SEARCH_TIMEOUT_S = 30
+
+    def open_list_page(self, url: str, button: str = "Создать", *, exact: bool = True,
+                       ready_timeout_ms: int = 30_000, attempts: int = 2) -> None:
+        """Ro'yxat sahifasini ochadi va toolbar tugmasi `button` chiqishini kutadi (CODE-050; Кадры `KzListPage.goto`
+        dagidek). Jonli (17.11.2026, xs TC-11): sahifa ba'zan oq qoladi — «Создать» 30 s da chiqmaydi. Shunda sahifa
+        `attempts` marta qayta ochiladi (faqat navigatsiya, yozuv yaratmaydi); baribir yo'q — RuntimeError (muhit)."""
+        btn = self.page.get_by_role("button", name=button, exact=exact).first
+        for attempt in range(1, attempts + 1):
+            self.goto_retry(url)
+            try:
+                btn.wait_for(state="visible", timeout=ready_timeout_ms)
+                return
+            except PlaywrightTimeout:
+                if attempt == attempts:
+                    raise RuntimeError(f"Muhit xatosi: {url.split('/xtrade')[-1]} — «{button}» {ready_timeout_ms // 1000} s da "
+                                       f"chiqmadi ({attempts} ochish, sahifa yuklanmadi)") from None
+                warn(f"{url.split('/xtrade')[-1]}: «{button}» {ready_timeout_ms // 1000} s da chiqmadi — sahifa qayta ochiladi")
     SEARCH_RENDER_MS = 10_000
 
     def search_list_row(self, text: str, *, timeout_s: int = SEARCH_TIMEOUT_S) -> Locator:

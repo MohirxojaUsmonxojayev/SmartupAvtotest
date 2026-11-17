@@ -17,6 +17,7 @@ from playwright.sync_api import expect
 
 from utils.base_page import BasePage, warn
 
+from ..data import ENV
 from ._grid import click_row_button
 
 FILES_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "files")
@@ -59,7 +60,8 @@ class TmcPage:
         """Asosiy maydonlarni to'ldiradi (majburiy* + ishonchli optional)."""
         self.b.input(label="Название", value=d["name"])          # *
         self.b.select(label="Ед. изм.", option=d["unit"])         # *
-        self.b.multiselect_first("Наборы ТМЦ")                    # *
+        # * CODE-050: nomi bo'yicha (zona to'plami) — birinchi variant boshqa QA to'plami bo'lib qolishi mumkin (COWORK-040)
+        self.b.multiselect("Наборы ТМЦ", d.get("tmc_set") or ENV["tmc_set"])
         self.b.input(label="Альтернативное название", value=d["alt_name"])
         self.b.input(label="Штрих-коды", value=d["barcode1"])
         self.b.input(label="Код", value=d["code"])

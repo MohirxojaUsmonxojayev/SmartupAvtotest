@@ -30,8 +30,8 @@ class PurchasePage:
 
     # ---- navigatsiya ----------------------------------------------------------------------------
     def open_list(self):
-        self.page.goto(self.base_url + self.LIST_PATH, wait_until="commit", timeout=60_000)
-        self.page.get_by_role("button", name="Создать закуп", exact=False).first.wait_for(state="visible", timeout=30_000)
+        # CODE-050: oq sahifa → 1 marta qayta ochish, keyin RuntimeError
+        self.b.open_list_page(self.base_url + self.LIST_PATH, "Создать закуп", exact=False)
         self.page.wait_for_timeout(800)
 
     def open_create(self):

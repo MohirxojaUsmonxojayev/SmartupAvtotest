@@ -28,7 +28,8 @@ def names(d: str) -> dict:
 
 
 def tmc_full(d: str) -> dict:
-    """TC-E2E-01 ТМЦ to'liq ma'lumoti (dropdownlar birinchi variant: muhitga bog'liq emas)."""
+    """TC-E2E-01 ТМЦ to'liq ma'lumoti. «Наборы ТМЦ» — ENV["tmc_set"] (zanjir uchun SHART, CODE-050); qolgan
+    tavsifiy dropdownlar (Производители, Тип кейса, Торговая марка …) — birinchi variant (zanjirga ta'sir qilmaydi)."""
     return {
         "name":        f"QA-E2E-TMS-{d}",
         "unit":        "шт",
@@ -148,6 +149,9 @@ def warehouse_full(d: str) -> dict:
 ENV = {
     "unit":          "шт",                     # Ед. изм.
     "room":          "Room - Yashnobod",        # Рабочая зона (buyurtma uchun shart)
+    # CODE-050 (COWORK-040): ТМЦ «Наборы ТМЦ» — Room - Yashnobod zonasiga bog'langan to'plam. «Birinchi variant» olinmaydi:
+    # alifbo bo'yicha birinchisi boshqa QA yozuvi (QA-CB-1711-5046 nabor, boshqa zona) bo'lib qolgan → Подбор bo'sh.
+    "tmc_set":       "TMS",
     "price_sell":    15000,                      # Sotish sum (Цена продажи)
     "price_buy":     10000,                      # Olish sum / xarid narxi (Цена закупа)
     "price_type_sell": "Sotish sum",             # TC-02: narx turi (Цена продажи, Узбекский сум)
