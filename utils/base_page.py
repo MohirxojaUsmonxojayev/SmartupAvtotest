@@ -457,6 +457,8 @@ class BasePage:
         """Qidiruv JAVOBGA bog'langan (CODE-024): «Поиск...» → Enter → `POST …<ro'yxat>:table` (so'rov tanasida `text`)
         javobini kutadi, so'ng grid'da `text` qatori chizilishini. Jonli (16.11.2026): javob ~0,3 s, qator ~0,5 s.
           - javob kelmadi / 200 emas            → RuntimeError (muhit);
+          - qator chiqib yana yo'qoldi (kechikkan filtrsiz javob natijani bosdi — `_row_stays`, CODE-043)
+                                                → xuddi «qator chiqmadi» kabi: reload + 1 qayta qidiruv;
           - javob keldi, qator chiqmadi         → sahifa yangilanib (reload) qidiruv 1 marta qayta yuboriladi
                                                   (ogohlantirish bilan; jonli: bir xil matn bilan Enter qayta so'rov
                                                   yubormaydi);
@@ -490,13 +492,30 @@ class BasePage:
             left_ms = max(int((deadline - time.monotonic()) * 1000), 1_000)
             try:
                 expect(row).to_be_visible(timeout=min(self.SEARCH_RENDER_MS, left_ms))
-                return row
+                if self._row_stays(row):
+                    return row
+                why = "qator chiqib, yana yo'qoldi (ro'yxatning kechikkan filtrsiz javobi qidiruv natijasini bosib ketdi)"
             except AssertionError:
-                if attempt == 2:
-                    break
-                warn(f"Ro'yxat qidiruvi «{text}»: javob 200, lekin qator chiqmadi — sahifa yangilanib qayta qidiriladi")
-                self.page.reload(wait_until="commit", timeout=60_000)
+                why = "javob 200, lekin qator chiqmadi"
+            if attempt == 2:
+                break
+            warn(f"Ro'yxat qidiruvi «{text}»: {why} — sahifa yangilanib qayta qidiriladi")
+            self.page.reload(wait_until="commit", timeout=60_000)
         raise AssertionError(f"«{text}» ro'yxatda yo'q: 2 ta qidiruv javobi (200) keldi, qator chiqmadi (url={self.page.url})")
+
+    SEARCH_STABLE_CHECKS = 3
+    SEARCH_STABLE_STEP_MS = 250
+
+    def _row_stays(self, row: Locator) -> bool:
+        """Topilgan qator ro'yxatda QOLADIMI (CODE-043). Jonli (17.11.2026, xs TC-01 trace): ro'yxatning boshlang'ich
+        (filtrsiz) `:table` so'rovi sekin (933 ms) bo'lib, qidiruv javobidan KEYIN kelgan va natijani bosib ketgan —
+        qator ko'rinib, so'ng yo'qolgan; keyingi «qator → tugma» qadami yiqilgan. Shuning uchun qator
+        `SEARCH_STABLE_CHECKS` marta ketma-ket (har `SEARCH_STABLE_STEP_MS`) ko'rinib turishi tekshiriladi."""
+        for _ in range(self.SEARCH_STABLE_CHECKS):
+            self.page.wait_for_timeout(self.SEARCH_STABLE_STEP_MS)     # poll qadami
+            if not (row.count() and row.is_visible()):
+                return False
+        return True
 
     def grid_row(self, text: str) -> Locator:
         """smt-data-table ichida `text` ni o'z ichiga olgan qatorni (cell) qaytaradi."""

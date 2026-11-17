@@ -35,6 +35,10 @@ def click_row_button(b: BasePage, text: str, button: str, *, exact: bool = False
             btn.click()
             return
         if not reclicked and time.monotonic() > deadline - timeout_s / 2 and not selected():
+            if not (cell.count() and cell.is_visible()):
+                # qator ro'yxatdan yo'qolgan (ro'yxat qayta yuklangan) — 30 s lik Playwright kutishi emas, aniq xato
+                raise RuntimeError(f"Muhit xatosi (ro'yxat): «{text}» qatori bosilgach ro'yxatdan yo'qoldi — «{button}» "
+                                   f"bosilmadi (url={page.url})")
             warn(f"Ro'yxat: «{text}» qatori bosildi, lekin tanlanmadi — 1 marta qayta bosiladi")
             cell.click()
             reclicked = True
