@@ -23,6 +23,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeout
 from playwright.sync_api import expect
 
 from utils.base_page import BasePage, warn
+from ..data import ENV
 
 
 class NaturalPersonPage:
@@ -108,7 +109,7 @@ class NaturalPersonPage:
         self.b.input(label="Email", value=d["email"])
         self.b.input(label="Веб-сайт", value=d["web"])
         # Рабочие зоны = «Room - Yashnobod» (sotuv buyurtmasida mijoz shu zona bo'yicha FILTRLANADI — SHART)
-        self.b.multiselect("Рабочие зоны", "Room - Yashnobod", exact=False)
+        self.b.multiselect("Рабочие зоны", ENV["room"], exact=False)
         self.b.select_first("Ответственный")
         # GPS — mustasno (spec)
         # checkboxlar: Клиент=Да (mijoz avto-yaratiladi); Поставщик/Сотрудник — yoqib-o'chirib ko'rish

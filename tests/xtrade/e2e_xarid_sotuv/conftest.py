@@ -11,8 +11,11 @@ import pytest
 from playwright.sync_api import Playwright
 
 from config.servers import resolve_server
+from config.shards import DEFAULT_PROFILE
 from flows.auth_flow import login, kill_active_session, dashboard_opened, switch_filial
 from utils import trace
+
+from .data import PROFILE
 
 # DIQQAT: test-results/ ni pytest-playwright plugin'i har session boshida TOZALAYDI,
 # shuning uchun resume holati (session oxirida yozilib, keyingi session boshida o'qiladi)
@@ -36,7 +39,12 @@ def rdate() -> str:
         if not re.fullmatch(r"\d{8}", resume):
             raise pytest.UsageError(f"{RESUME_ENV}={resume!r} — <DDMMHHMM> (8 raqam) bo'lishi kerak")
         return resume
-    return datetime.datetime.now().strftime("%d%m%H%M")
+    d = datetime.datetime.now().strftime("%d%m%H%M")
+    # CODE-051: s0 dan boshqa shard — oy birinchi raqami +2×N (s2: 0/1 → 4/5). Kod/ИНН/telefon kompaniya bo'yicha unikal,
+    # parallel S0/S2 run'lari bir daqiqada boshlansa to'qnashmasin; uzunlik (ИНН/telefon/hisob raqami) o'zgarmaydi.
+    if PROFILE != DEFAULT_PROFILE:
+        d = d[:2] + str(int(d[2]) + 2 * int(PROFILE.removeprefix("s"))) + d[3:]
+    return d
 
 
 def _read_state() -> dict | None:

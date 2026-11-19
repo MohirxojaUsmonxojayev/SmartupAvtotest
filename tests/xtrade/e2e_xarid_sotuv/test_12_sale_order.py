@@ -34,7 +34,7 @@ def test_12_sale_order(e2e_page, e2e, rdate):
     with step(f"1 - Заказы → «Создать»; Step1 «Основное»: зона «{ENV['room']}», Клиент «{client}» → Далее"):
         so.open_list()
         so.open_create()
-        so.step1_main(ENV["room"], "Main Manager", client)
+        so.step1_main(ENV["room"], ENV["shtat"], client)
 
     with step(f"2 - Step2 «ТМЦ»: Подбор (Склад «{sklad}», Тип цены «{ENV['price_type_sell']}»), "
                      f"{tmc} × {qty} → ИТОГО {total}"):

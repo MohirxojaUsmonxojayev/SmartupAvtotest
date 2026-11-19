@@ -1,7 +1,8 @@
 """
 Shard profillari (CODE-026) — `../_Lead/shardlar/SHARDLAR.md` reyestrining PAROLSIZ ko'zgusi.
 
-Shard = bitta test user + bitta filial. Login/parol faqat `.env` dan o'qiladi: bu yerda faqat env KALITI nomlari.
+Shard = bitta test user + bitta filial + o'z ma'lumot prefiksi. Login/parol faqat `.env` dan o'qiladi: bu yerda faqat
+env KALITI nomlari. Modulga xos ИД'lar (Отдел, kassa …) — modul `data.py` sida profil bo'yicha (masalan Кадры: CODE-055).
 `s0` — default (mohir@xan / Toshkent): profil berilmasa hech narsa o'zgarmaydi.
 Tanlash: `pytest --profile s1` yoki `QA_PROFILE=s1` (scripts/run.sh shuni beradi). Faqat xtrade serveriga ta'sir qiladi.
 """
@@ -11,13 +12,16 @@ PROFILE_ENV = "QA_PROFILE"
 DEFAULT_PROFILE = "s0"
 
 SHARDS = {
-    "s0": {"title": "S0 BOY", "user": "mohir@xan",    "filial": "Toshkent",
+    "s0": {"title": "S0 BOY", "user": "mohir@xan",    "filial": "Toshkent", "prefix": "QA-KZ-",
            "login_env": "XTRADE_LOGIN",    "password_env": "XTRADE_PASSWORD"},
-    "s1": {"title": "S1 KZ",  "user": "qa_s1_kz@xan", "filial": "QA-S1-KZ",
+    # S1 filiali — Buxoro (MOKHIR-011, 17.11.2026; QA-S1-KZ filiali ishlatilmaydi)
+    "s1": {"title": "S1 KZ",  "user": "qa_s1_kz@xan", "filial": "Buxoro",   "prefix": "QA-S1-",
            "login_env": "XTRADE_S1_LOGIN", "password_env": "XTRADE_S1_PASSWORD"},
-    "s2": {"title": "S2 XS",  "user": "qa_s2_xs@xan", "filial": "QA-S2-XS",
+    # S2 filiali — Astana (COWORK-042, 17.11.2026; asosiy valyutasi USD)
+    "s2": {"title": "S2 XS",  "user": "qa_s2_xs@xan", "filial": "Astana",   "prefix": "QA-S2-",
            "login_env": "XTRADE_S2_LOGIN", "password_env": "XTRADE_S2_PASSWORD"},
-    "s3": {"title": "S3 CB",  "user": "qa_s3_cb@xan", "filial": "QA-S3-CB",
+    # S3 filiali — Toshkent (COWORK-042)
+    "s3": {"title": "S3 CB",  "user": "qa_s3_cb@xan", "filial": "Toshkent", "prefix": "QA-S3-",
            "login_env": "XTRADE_S3_LOGIN", "password_env": "XTRADE_S3_PASSWORD"},
 }
 

@@ -17,6 +17,7 @@ from playwright.sync_api import expect
 from utils.base_page import BasePage
 
 from ._grid import click_row_button
+from ..data import ENV
 
 
 class WarehousePage:
@@ -78,7 +79,7 @@ class WarehousePage:
         self._ensure_select("Тип склада")                           # * (default «Main» — o'tkaziladi)
         self._ensure_select("Материально ответственное лицо")
         # Рабочие зоны = «Room - Yashnobod» (sotuvda ТМЦ shu zona bo'yicha FILTRLANADI — ombor shu zonaga bog'lansin)
-        self.b.multiselect("Рабочие зоны", "Room - Yashnobod", exact=False)
+        self.b.multiselect("Рабочие зоны", ENV["room"], exact=False)
         # «Автотранспорт» default «Весь автотранспорт» — o'tkazamiz
         self.b.input(label="Примечание", value=d["note"])
         # Параметры объема: Прямые углы → o'lchamlar; Округленные углы ga o'tib qaytaramiz

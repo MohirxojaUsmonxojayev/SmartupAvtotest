@@ -37,7 +37,7 @@ def test_16_payment(e2e_page, e2e, rdate):
         assert bal0 == f"-{debt}", f"Boshlang'ich balans kutilgan -{debt}, lekin '{bal0}'"
 
     with step(f"2 - PAY1 «{n['pay1']}» = {pay1}, «Провести взаимозачёт» → Провести → Да"):
-        before1 = pp.create_payment(n["pay1"], pay1, client, kassa="Основная касса")
+        before1 = pp.create_payment(n["pay1"], pay1, client, kassa=ENV["kassa"])
         assert before1 == f"-{debt}", f"PAY1 oldidan balans -{debt} bo'lishi kerak, lekin '{before1}'"
 
     with step(f"3 - PAY1'dан keyin balans −{debt - pay1}"):
@@ -45,7 +45,7 @@ def test_16_payment(e2e_page, e2e, rdate):
         assert bal1 == f"-{debt - pay1}", f"PAY1'dан keyin balans kutilgan -{debt - pay1}, lekin '{bal1}'"
 
     with step(f"4 - PAY2 «{n['pay2']}» = {pay2} → Провести → Да"):
-        pp.create_payment(n["pay2"], pay2, client, kassa="Основная касса")
+        pp.create_payment(n["pay2"], pay2, client, kassa=ENV["kassa"])
 
     with step("5 - PAY2'dан keyin balans 0 (qarz yopildi)"):
         bal2 = pp.read_client_balance(client)
