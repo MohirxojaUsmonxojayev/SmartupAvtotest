@@ -552,10 +552,12 @@ class BasePage:
                 return False
         return True
 
-    def grid_row(self, text: str) -> Locator:
-        """smt-data-table ichida `text` ni o'z ichiga olgan qatorni (cell) qaytaradi."""
+    def grid_row(self, text: str, timeout: int = 15_000) -> Locator:
+        """smt-data-table ichida `text` ni o'z ichiga olgan qatorni (cell) qaytaradi.
+        CODE-061: 15 s (avval default 5 s) — qidiruvdan keyingi `:table` javobi server sekinlashganda 5 s dan kechikdi
+        (20.11 12:44 TC-01 «Показать все» → qidiruv: so'rov javobsiz qoldi). Tekshiruv o'zgarmaydi."""
         row = self.page.locator("smt-data-table").get_by_text(text, exact=False).first
-        expect(row).to_be_visible()
+        expect(row).to_be_visible(timeout=timeout)
         return row
 
     def open_row(self, text: str):
