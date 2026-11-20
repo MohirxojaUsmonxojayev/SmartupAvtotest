@@ -29,6 +29,12 @@ from utils.base_page import BasePage, warn
 from ._grid import click_row_button
 
 
+
+# CODE-061: «Банк» ro'yxati (`…+add:banks`) — kompaniyalararo umumiy katta spravochnik. Parallel S0+S2 run'ida
+# (19.11 10:57) server yuklamasida javob 15 s da kelmadi (trace: so'rov javobsiz, qo'shni so'rovlar 3–12 s) → TC-03
+# yiqildi va zanjir (TC-05…17) kaskad bo'ldi. Kutish vaqti uzaytirildi; assert o'zgarmaydi.
+BANKS_TIMEOUT = 60_000
+
 class LegalPersonPage:
     LIST_PATH = "/a2/anor/mr/person/legal_person_list"
     SUPPLIER_LIST = "/a2/anor/mkw/supplier_list"
@@ -173,7 +179,7 @@ class LegalPersonPage:
         self._d_input(dlg, "Название счета", d["bank_acc_name"])        # *
         self._d_input(dlg, "МФО", d["bank_mfo"])
         # Банк* — MFO AVTO-to'ldirmaydi; dropdown grid (ustun sarlavha «Банк»/«МФО») → NOM bo'yicha tanlaymiz
-        self._d_select(dlg, "Банк", d["bank_name"], exact=False)        # *
+        self._d_select(dlg, "Банк", d["bank_name"], exact=False, timeout=BANKS_TIMEOUT)        # *
         self._d_input(dlg, "Расчетный счет", d["bank_acc_no"])          # *
         self._d_select_if_empty(dlg, "Валюта", "Узбекский сум")        # * (default to'ladi)
         self._d_input(dlg, "Примечание", d["bank_note"])

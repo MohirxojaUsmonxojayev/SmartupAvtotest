@@ -170,13 +170,16 @@ ENV = {
 
 # CODE-051: shard profili bo'yicha muhit qiymatlari (S0 da yo'q — ENV o'zgarishsiz). Faqat mavjud yozuvlar; yo'g'i yaratilmaydi.
 _ENV_PROFILE = {
-    "s2": {   # Astana (COWORK-042/043): zona QA-S2-Zona 18969, kassa QA-S2-Kassa 22425, narx turi «Sotish sum S2» 73372 (UZS)
+    # Astana (COWORK-042/043/046): zona QA-S2-Zona 18969, kassa QA-S2-Kassa 22425 (USD + UZS), narx turlari UZS.
+    # Faqat NOM bo'yicha tanlanadi (ИД izohda — ma'lumot uchun). Asosiy valyuta USD; UZS kursi 1 USD = 12 000 (19.11.2026).
+    "s2": {
         "room":            "QA-S2-Zona",
         "shtat":           "QA-S2-XS-Shtat",       # qa_s2_xs Штат 454264 (zona QA-S2-Zona)
         "kassa":           "QA-S2-Kassa",
         "price_type_sell": "Sotish sum S2",        # «Sotish sum» nomi kompaniya bo'yicha band
-        "price_type_buy":  "Olish sum S2",         # Astana'da YO'Q (COWORK-042: narx turlari 0) — Cowork/Mokhir yaratadi
-        "tmc_set":         "QA-S2-TMS",            # Astana'da YO'Q (tekshirilmagan) — «Наборы ТМЦ» zona to'plami
+        "price_type_buy":  "Olish sum S2",         # COWORK-046: ИД 74140, kod S2003, Цена закупа, UZS
+        "tmc_set":         "QA-S2-TMS",            # COWORK-046: Набор ТМЦ ИД 13983 (QAS2TMS) → QA-S2-Zona; boshida 0 ТМЦ —
+                                                   # TC-01 yangi ТМЦ ni shu to'plamga qo'shadi (Подбор TC-12 shunga tayanadi)
     },
 }
 ENV.update(_ENV_PROFILE.get(PROFILE, {}))

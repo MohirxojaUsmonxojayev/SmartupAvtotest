@@ -304,10 +304,16 @@ class BasePage:
         self._close_overlay()
 
     def multiselect(self, label: str, *options: str, exact: bool = True, timeout: int = 30_000):
-        """smt-multi-data-select: bir yoki bir nechta variant tanlaydi, oxirida yopadi."""
+        """smt-multi-data-select: bir yoki bir nechta variant tanlaydi, oxirida yopadi.
+        CODE-061: forma yagona variantni O'ZI tanlab qo'yadi (S2 «Наборы ТМЦ» — bitta to'plam), keyin qidiruv tanlanganni
+        chiqarib tashlaydi (`<> id`) → dropdown bo'sh. Variant allaqachon smt-tag bo'lib tanlangan bo'lsa — qayta tanlanmaydi."""
+        field = self.control(label)
+        tags = field.locator("smt-tag")
+        options = tuple(o for o in options if tags.get_by_text(o, exact=exact).count() == 0)
+        if not options:
+            return
         self._open_select(label)
         pane = self.page.locator(".cdk-overlay-pane")   # faqat ko'rinadigan dropdown
-        field = self.control(label)
         for opt in options:
             self.filter_dropdown(field, opt)
             el = pane.get_by_text(opt, exact=exact).first

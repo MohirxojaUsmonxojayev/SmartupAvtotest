@@ -26,6 +26,12 @@ from utils.base_page import BasePage, warn
 from ..data import ENV
 
 
+
+# CODE-061: «Банк» ro'yxati (`…+add:banks`) — kompaniyalararo umumiy katta spravochnik. Parallel S0+S2 run'ida
+# (19.11 10:57) server yuklamasida javob 15 s da kelmadi (trace: so'rov javobsiz, qo'shni so'rovlar 3–12 s) → TC-03
+# yiqildi va zanjir (TC-05…17) kaskad bo'ldi. Kutish vaqti uzaytirildi; assert o'zgarmaydi.
+BANKS_TIMEOUT = 60_000
+
 class NaturalPersonPage:
     LIST_PATH = "/a2/anor/mr/person/natural_person_list"
     CLIENT_LIST = "/a2/anor/mrf/client_list"
@@ -187,7 +193,7 @@ class NaturalPersonPage:
         dlg = self._open_tab_create("Расчетный счет")
         self._d_input(dlg, "Название", d["bank_acc_name"])      # natural person: «Название *» (legal: «Название счета»)
         self._d_input(dlg, "МФО", d["bank_mfo"])
-        self._d_select(dlg, "Банк", d["bank_name"])
+        self._d_select(dlg, "Банк", d["bank_name"], timeout=BANKS_TIMEOUT)
         self._d_input(dlg, "Расчетный счет", d["bank_acc_no"])
         self._d_select_if_empty(dlg, "Валюта", "Узбекский сум")
         self._d_input(dlg, "Примечание", d["bank_note"])
