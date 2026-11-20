@@ -240,7 +240,19 @@ class BasePage:
         """smt-data-select dropdown'dan variant tanlaydi (trigger → qidiruv → variant → tekshiruv).
         Qidiruv doim ishlaydi: yangi yozuv to'la ro'yxatda pastda yoki keyingi sahifada bo'lishi mumkin."""
         self._open_select(label)
-        field = self.control(label)
+        self._select_in(self.control(label), option, search=search, exact=exact, timeout=timeout)
+
+    def select_field(self, field: Locator, option: str, *, search: str | None = None, exact: bool = True,
+                     timeout: int = 30_000):
+        """`select` — label o'rniga tayyor smt-control locator'i bilan (CODE-061: label'siz maydon, masalan
+        Закупка «Основание · Заказ на закупку» menyu tugmasi yonidagi select)."""
+        self._close_overlay()
+        trigger = field.locator("smt-select-trigger, smt-data-select, input").first
+        trigger.scroll_into_view_if_needed()
+        trigger.click()
+        self._select_in(field, option, search=search, exact=exact, timeout=timeout)
+
+    def _select_in(self, field: Locator, option: str, *, search: str | None, exact: bool, timeout: int):
         self.filter_dropdown(field, search or option)
         # variant FAQAT ko'rinadigan dropdown'dan (.cdk-overlay-pane) — container'da trigger qiymati
         # yoki boshqa pane'lar ham bo'lishi mumkin, .first ko'rinmas elementga tushib qoladi.

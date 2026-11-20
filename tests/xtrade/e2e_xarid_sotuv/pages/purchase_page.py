@@ -13,6 +13,7 @@ Jonli tasdiqlangan (mohir@xan, 2026-11-03):
     «Провести» → Завершено + ta'minotchi qarzi +1 000 000.
 """
 import datetime
+import re
 
 from playwright.sync_api import expect
 
@@ -54,9 +55,16 @@ class PurchasePage:
         self.page.wait_for_timeout(200)
 
     # ---- Step 1 ---------------------------------------------------------------------------------
+    def _order_field(self):
+        """«Заказ на закупку» maydoni. CODE-061: server UI (19.11.2026 kech, i18n v19112026174) — label o'rniga
+        «Основание · Заказ на закупку» menyu tugmasi (asos turi tanlanadi), yonida label'siz smt-control. Eski UI ham qoladi."""
+        menu = self.page.locator("main button").filter(has_text=re.compile(r"Основание\s*·\s*Заказ на закупку"))
+        new = menu.locator("xpath=following-sibling::smt-control[1]")
+        return new.or_(self.b.control("Заказ на закупку")).first
+
     def step1_from_order(self, order_number: str, invoice_no: str):
         """«Заказ на закупку» = order_number (ПРИНЯТО) tanlaydi; Шаблон/Номер СФ/Дата СФ to'ldiradi. → Далее."""
-        self.b.select(label="Заказ на закупку", option=order_number, search=order_number, exact=False, timeout=15_000)
+        self.b.select_field(self._order_field(), option=order_number, search=order_number, exact=False, timeout=15_000)
         self.page.wait_for_timeout(2_500)
         if not self.b.control("Шаблон операции").locator("input").first.input_value().strip():
             self.b.select_first("Шаблон операции")
