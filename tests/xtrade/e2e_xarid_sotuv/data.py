@@ -166,6 +166,11 @@ ENV = {
     "currency":      "Узбекский сум",
     "shtat":         "Main Manager",            # TC-12 Step1 «Штат»
     "kassa":         "Основная касса",          # TC-16 Оплата от клиента
+    # CODE-057: Физ. лицо «Характеристики» — «birinchi variant» o'rniga nom. Jonli (21.11.2026, S0/S1/S2 bir xil, kompaniya
+    # bo'yicha): Группа yagona «A»; Категория A/B/C → «A»; Тип Клиент/Контактное лицо/Сотрудник → «Клиент».
+    "np_group":      "A",
+    "np_category":   "A",
+    "np_type":       "Клиент",
 }
 
 # CODE-051: shard profili bo'yicha muhit qiymatlari (S0 da yo'q — ENV o'zgarishsiz). Faqat mavjud yozuvlar; yo'g'i yaratilmaydi.

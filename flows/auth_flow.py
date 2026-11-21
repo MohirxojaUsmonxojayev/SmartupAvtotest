@@ -28,7 +28,13 @@ from pages.login_page import LoginPage
 # YANGI ONLINE UI selektorlari
 # ======================================================================================================================
 _ORG_SWITCHER_NEW  = 'header button:has([aria-label="chevron-selector-vertical-icon"])'
-_AVATAR_NEW        = 'header button.cdk-menu-trigger.space-x-2'
+# CODE-021 (jonli 14.11.2026): header yangilandi — avatar tugmasi `button.cdk-menu-trigger.ud-trigger`, aria/testid yo'q.
+# Barqaror belgi: header'dagi menyu tugmalaridan faqat foydalanuvchi menyusida avatar <img> bor (Plugin Marketplace /
+# Quick Actions tugmalarida yo'q). Eski klass zanjiri — fallback (frontend qaytsa).
+_AVATAR_NEW        = 'header button[aria-haspopup=menu]:has(img)'
+_AVATAR_NEW_OLD    = 'header button.cdk-menu-trigger.space-x-2'
+# CODE-052 (jonli 19.11.2026): rasmsiz user'da (qa_s3_cb@xan) avatar o'rnida bosh harf («Q») — <img> yo'q, klass ud-trigger
+_AVATAR_NEW_INITIAL = 'header button.cdk-menu-trigger.ud-trigger'
 _CLOSE_SESSION_NEW = 'button[aria-label^="Close session"]'
 
 # Login xatosi matni (noto'g'ri login/parol, bloklangan hisob va h.k.).
@@ -37,6 +43,34 @@ _AUTH_ERROR_RE = re.compile(
     r"логин или пароль|(неправильн|неверн|ошибочн)\w*\s+(логин|парол)|не найден|заблокир",
     re.I,
 )
+
+
+# CODE-066: vaqtinchalik paroldagi user — server har sahifani «Пароль (изменение)» ga yo'naltiradi (CODE-063, s1b).
+_PASSWORD_CHANGE_PATH = "/md/change_password"
+
+# CODE-057: login formasi (input#login) kutish — bir urinish; chiqmasa sahifa 1 marta qayta ochiladi.
+_LOGIN_FORM_TIMEOUT = 30_000
+
+
+class LoginBlocked(AssertionError):
+    """Login o'tmadi va qayta urinish foydasiz (vaqtinchalik parol, noto'g'ri parol) — root conftest run'ni to'xtatadi."""
+
+
+def _password_change_required(page: Page) -> bool:
+    if _PASSWORD_CHANGE_PATH in page.url:
+        return True
+    try:
+        return page.get_by_text("Пароль (изменение)", exact=True).first.is_visible()
+    except PlaywrightError as e:
+        # sahifa navigatsiyada — matn o'qilmadi; URL tekshiruvi keyingi aylanishda takrorlanadi
+        print(f"  [auth] «Пароль (изменение)» tekshirilmadi: {e}")
+        return False
+
+
+def _raise_if_password_change(page: Page) -> None:
+    if _password_change_required(page):
+        who = getattr(page, "_qa_login", "?")
+        raise LoginBlocked(f"{who}: vaqtinchalik parol — server parolni almashtirishni talab qilyapti (Mokhir)")
 
 
 def _ui(server: dict) -> str:
@@ -77,9 +111,21 @@ def login(page: Page, server: dict, email: str | None = None, password: str | No
     login_url = server["base_url"] + server.get("login_path", "/login.html")
     lp = LoginPage(page, login_url)
     lp.open()
-    lp.element_visible()
+    # CODE-057: «oq sahifa» — SPA ba'zan yuklanmay qoladi (input#login chiqmaydi). 60 s kutish o'rniga 30 s,
+    # keyin sahifa 1 marta qayta ochiladi; baribir yo'q bo'lsa — muhit xatosi (RuntimeError, test assert'i emas).
+    try:
+        lp.element_visible(timeout=_LOGIN_FORM_TIMEOUT)
+    except PlaywrightTimeout:
+        print(f"  [auth] login formasi {_LOGIN_FORM_TIMEOUT // 1000} s da chiqmadi (URL: {page.url}) — sahifa qayta ochiladi")
+        lp.open()
+        try:
+            lp.element_visible(timeout=_LOGIN_FORM_TIMEOUT)
+        except PlaywrightTimeout as e:
+            raise RuntimeError(f"login sahifasi yuklanmadi (muhit): input#login 2×{_LOGIN_FORM_TIMEOUT // 1000} s "
+                               f"da chiqmadi, URL: {page.url}") from e
     lp.fill_form(email, password)
     lp.submit()
+    page._qa_login = email          # CODE-066: xato xabarida qaysi user ekanini ko'rsatish uchun (parol saqlanmaydi)
     return email, password
 
 
@@ -125,21 +171,32 @@ def dashboard_opened(page: Page, server: dict) -> None:
         deadline = time.time() + 60
         while time.time() < deadline:
             url = page.url
+            _raise_if_password_change(page)
             if "auth/login" not in url and "concurrent_session" not in url:
                 break  # muvaffaqiyatli o'tdik
             err = _login_error_text(page)
             if err:
-                raise AssertionError(f"Login muvaffaqiyatsiz — server xabari: «{err}»")
+                raise LoginBlocked(f"Login muvaffaqiyatsiz — server xabari: «{err}»")
             page.wait_for_timeout(500)
         else:
             err = _login_error_text(page)
             if err:
-                raise AssertionError(f"Login muvaffaqiyatsiz — server xabari: «{err}»")
+                raise LoginBlocked(f"Login muvaffaqiyatsiz — server xabari: «{err}»")
             raise AssertionError(f"Dashboard ochilmadi — login'dan keyin URL hali: {page.url}")
 
-        page.locator(_ORG_SWITCHER_NEW).wait_for(state="visible", timeout=60_000)
+        # CODE-066: «Пароль (изменение)» sahifasida ham header (org-switcher) bor va yo'naltirish dashboard'dan keyin
+        # keladi — kutish davomida va oxirida tekshiriladi (aks holda keyingi sahifa 45 s timeout beradi).
+        switcher = page.locator(_ORG_SWITCHER_NEW)
+        deadline = time.time() + 60
+        while not switcher.is_visible():
+            _raise_if_password_change(page)
+            if time.time() > deadline:
+                switcher.wait_for(state="visible", timeout=1_000)   # aniq Playwright xatosi
+            page.wait_for_timeout(500)
+        _raise_if_password_change(page)
     else:
         page.get_by_role("heading", name="Trade").wait_for(state="visible", timeout=120_000)
+        _raise_if_password_change(page)
 
 
 def switch_filial(page: Page, server: dict, name: str) -> None:
@@ -170,8 +227,10 @@ def switch_filial(page: Page, server: dict, name: str) -> None:
 def logout(page: Page, server: dict) -> None:
     """Tizimdan chiqadi."""
     if _ui(server) == "new":
-        page.locator(_AVATAR_NEW).first.click()
-        page.get_by_text("Выйти", exact=True).first.click()
+        page.locator(_AVATAR_NEW).or_(page.locator(_AVATAR_NEW_INITIAL)).or_(page.locator(_AVATAR_NEW_OLD)).first.click()
+        exit_item = page.locator("[role=menu]:visible").get_by_text("Выйти", exact=True).first
+        expect(exit_item).to_be_visible(timeout=10_000)   # menyu mazmuni — to'g'ri tugma ochilganini tasdiqlaydi
+        exit_item.click()
         page.wait_for_url("**/auth/login**", timeout=30_000)
         return
 

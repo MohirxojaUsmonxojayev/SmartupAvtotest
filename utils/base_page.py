@@ -242,6 +242,25 @@ class BasePage:
         self._open_select(label)
         self._select_in(self.control(label), option, search=search, exact=exact, timeout=timeout)
 
+    def select_named(self, label: str, option: str, *, exact: bool = True, timeout: int = 30_000):
+        """`select` — «birinchi variant» o'rniga (CODE-057): muhit ma'lumoti nomi bilan tanlanadi. Variant ro'yxatda
+        chiqmasa — RuntimeError (muhitda ma'lumot yo'q, test assert'i emas); tanlov yozilgani `expect_selected` bilan."""
+        field = self.control(label)
+        self._open_select(label)
+        self.filter_dropdown(field, option)
+        pane = self.page.locator(".cdk-overlay-pane")
+        option_el = pane.get_by_text(option, exact=exact).first
+        try:
+            option_el.wait_for(state="visible", timeout=timeout)
+        except PlaywrightTimeout as e:
+            shown = [t.strip().replace("\n", " ") for t in pane.locator("li").all_inner_texts()][:10]
+            self._close_overlay()
+            raise RuntimeError(f"«{label}»: «{option}» varianti {timeout // 1000} s da chiqmadi — muhitda ma'lumot "
+                               f"yo'q; ro'yxatda: {shown}") from e
+        self.click_option(option_el)
+        self.expect_selected(field, option)
+        self._close_overlay()
+
     def select_field(self, field: Locator, option: str, *, search: str | None = None, exact: bool = True,
                      timeout: int = 30_000):
         """`select` — label o'rniga tayyor smt-control locator'i bilan (CODE-061: label'siz maydon, masalan

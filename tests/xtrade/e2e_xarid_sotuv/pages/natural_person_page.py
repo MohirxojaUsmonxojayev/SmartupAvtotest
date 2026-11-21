@@ -126,9 +126,10 @@ class NaturalPersonPage:
     def fill_characteristics(self):
         self.b.open_tab("Характеристики")
         self.page.wait_for_timeout(800)
-        self.b.select_first("Группа")        # *
-        self.b.select_first("Категория")     # *
-        self.b.select_first("Тип", timeout=10_000)   # TC-04; CODE-022: run'larda variant bor → qat'iy
+        # CODE-057: nom bo'yicha (data.ENV); variant yo'q → RuntimeError (muhit), AssertionError emas
+        self.b.select_named("Группа", ENV["np_group"])          # *
+        self.b.select_named("Категория", ENV["np_category"])    # *
+        self.b.select_named("Тип", ENV["np_type"], timeout=10_000)   # TC-04; CODE-022: run'larda variant bor → qat'iy
 
     # ---- dialog helperlari (TC-03 pattern) ------------------------------------------------------
     def _dlg(self):

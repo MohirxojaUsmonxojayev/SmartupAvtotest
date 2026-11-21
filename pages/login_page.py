@@ -25,9 +25,9 @@ class LoginPage(BasePage):
         # "domcontentloaded" ni ishonchli chiqarmaydi). Keyin input#login kutiladi.
         self.page.goto(self.login_url, wait_until="commit", timeout=60_000)
 
-    def element_visible(self) -> None:
+    def element_visible(self, timeout: int = 60_000) -> None:
         """Login formasi yuklanganini tekshiradi — input#login ikkala UI'da ham bor."""
-        self.wait_for(self.locator("input#login"))
+        self.wait_for(self.locator("input#login"), timeout=timeout)
 
     def fill_form(self, email: str, password: str) -> None:
         self.locator("input#login").fill(email)
