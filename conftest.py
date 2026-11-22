@@ -18,11 +18,21 @@ from playwright.sync_api import sync_playwright, Browser, BrowserContext, Page, 
 from playwright.sync_api import Error as PlaywrightError
 
 from config.servers import resolve_server
-from config.shards import DEFAULT_PROFILE, PROFILE_ENV, SHARDS, ShardConfigError, active_profile, shard_credentials
-from flows.auth_flow import authorize, logout, Session
-from utils import trace
+from config.shards import (DEFAULT_PROFILE, PROFILE_ENV, ShardConfigError, active_profile, shard_credentials,
+                           worker_profile)
+from flows.auth_flow import LoginBlocked, authorize, logout, Session
+from utils import session_guard, trace
 
 load_dotenv()  # .env dan TELEGRAM_*, HEADLESS va h.k. o'qiladi
+
+# CODE-053: pytest-xdist worker'ida (gwN) profil — pool'dagi N-user (config/shards.py WORKER_POOLS). Modul darajasida:
+# papka conftest'lari (masalan kadry_zarplata/data.py) pytest_configure dan OLDIN import qilinadi va profilni o'qiydi.
+# --profile ni config/pytest_profile.py conftest'lardan oldin env'ga yozadi (worker'lar ham shu env bilan ochiladi)
+# → _BASE_PROFILE = run profili (s1).
+_XDIST_WORKER = os.getenv("PYTEST_XDIST_WORKER")
+_BASE_PROFILE = active_profile()
+if _XDIST_WORKER:
+    os.environ[PROFILE_ENV] = worker_profile(_BASE_PROFILE, _XDIST_WORKER)
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -58,25 +68,26 @@ def pytest_addoption(parser):
         default=None,
         help="Default parolni almashtirish (masalan noto'g'ri data bilan test uchun).",
     )
-    parser.addoption(
-        "--profile",
-        action="store",
-        default=None,
-        choices=sorted(SHARDS),
-        help=f"Shard profili (config/shards.py): xtrade user + filial. Default {DEFAULT_PROFILE} "
-             f"(yoki env {PROFILE_ENV}) — hozirgi xatti-harakat.",
-    )
-
+    # --profile — config/pytest_profile.py (-p plugin, CODE-062): papka conftest'laridan oldin env'ga yoziladi.
 
 def pytest_configure(config):
     # Shard profili: --profile env'ga yoziladi — resolve_server("xtrade") hamma joyda shu profilni oladi.
-    profile = config.getoption("--profile")
-    if profile:
-        os.environ[PROFILE_ENV] = profile
+    # CODE-053: xdist worker'ida — pool'dagi o'z user'i (gw0 → base, gw1 → s1b …).
+    profile = config.getoption("--profile") or _BASE_PROFILE
+    workers = getattr(config.option, "numprocesses", None) if not _XDIST_WORKER else None
     try:
+        os.environ[PROFILE_ENV] = worker_profile(profile, _XDIST_WORKER)
         shard_credentials()     # noma'lum profil / .env da login-parol yo'q → shu yerda aniq xato
+        if workers:             # controller (-n N): har worker user'i bor va .env da — aks holda run boshlanmaydi
+            for wid in range(workers):
+                shard_credentials(worker_profile(profile, f"gw{wid}"))
     except ShardConfigError as e:
         raise pytest.UsageError(str(e)) from e
+    if workers and config.option.dist == "load":
+        # -n berilib --dist berilmasa: guruhlar (@xdist_group — bitta zanjir/umumiy sozlama) bitta worker'da qolsin
+        config.option.dist = "loadgroup"
+    if workers:
+        config._qa_workers = ", ".join(f"gw{i}={worker_profile(profile, f'gw{i}')}" for i in range(workers))
     config._qa_profile = active_profile()
     # pytest-playwright har sessiya boshida --output papkasini TOZALAYDI; default `test-results` bo'lsa
     # test-results/runs (scripts/run.sh natijalari) ham o'chardi → plugin artefaktlari alohida papkaga.
@@ -85,7 +96,9 @@ def pytest_configure(config):
 
 
 def pytest_report_header(config):
-    return f"shard profili: {getattr(config, '_qa_profile', DEFAULT_PROFILE)}"
+    head = f"shard profili: {getattr(config, '_qa_profile', DEFAULT_PROFILE)}"
+    workers = getattr(config, "_qa_workers", "")
+    return head + (f" | xdist worker'lari: {workers} (--dist {config.option.dist})" if workers else "")
 
 
 @pytest.fixture
@@ -153,6 +166,49 @@ def _trace_chunks(request):
     trace.chunks_finish(request.node)
 
 
+# CODE-060: session-scoped sahifalar — test boshida/oxirida sessiya tekshiruvi (utils/session_guard.py)
+_SESSION_PAGES = ("kz_page", "e2e_page")
+
+
+@pytest.fixture(autouse=True)
+def _session_guard(request):
+    """Sessiya uzilgan bo'lsa (401 / login sahifasi): 1 marta qayta kirish + joriy test SessionLost (muhit);
+    5 daqiqa ichida 2-marta — run to'xtaydi. Test boshida aniqlansa — setup ERROR, oxirida — teardown ERROR
+    (test tanasi shu sabab yiqilgan bo'lsa — pytest_runtest_call allaqachon SessionLost bergan, takrorlanmaydi)."""
+    guards = [session_guard.of(request.getfixturevalue(n)) for n in _SESSION_PAGES if n in request.fixturenames]
+    guards = [g for g in guards if g is not None]
+    for g in guards:
+        reason = g.reason()
+        if reason:
+            raise g.recover(reason, request.session)
+    yield
+    for g in guards:
+        reason = g.reason()
+        if reason:
+            exc = g.recover(reason, request.session)
+            if not getattr(request.node, "_qa_session_lost", False):
+                raise exc
+            print(f"[sessiya] {exc}")
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_call(item):
+    """Test tanasi yiqilganda sessiya uzilgan bo'lsa — xato SessionLost (RuntimeError) ga aylanadi: known-bug
+    xfail(raises=AssertionError) uni bug deb hisoblamaydi, sabab aniq ko'rinadi (asl xato — __cause__)."""
+    try:
+        return (yield)
+    except Exception as e:
+        g = session_guard.for_item(item)
+        reason = g.reason() if g is not None else None
+        if not reason:
+            raise
+        item._qa_session_lost = True
+        if g._relogin is None:          # auth (function-scoped): qayta login shart emas, faqat hisob
+            raise g.recover(reason, item.session) from e
+        raise session_guard.SessionLost(f"sessiya test davomida uzildi ({reason}): {type(e).__name__}: "
+                                        f"{str(e).splitlines()[0][:200] if str(e) else ''}") from e
+
+
 @pytest.fixture
 def page(context: BrowserContext) -> Generator[Page, Any, None]:
     pg = context.new_page()
@@ -169,11 +225,18 @@ def pytest_runtest_makereport(item, call):
     """
     Test yiqilsa — joriy sahifa screenshot'i, URL va HTML'ini Allure'ga biriktiradi.
     Shunda Allure hisobotida muammo aynan nimada ekani ko'rinadi.
+    Setup'da LoginBlocked (CODE-066) — run to'xtatiladi.
     """
     outcome = yield
     report = outcome.get_result()
     if report.failed and report.when in ("setup", "call"):
         item._qa_failed = True      # utils/trace.py: shu testning trace'i saqlanadi
+    if report.when == "setup" and call.excinfo is not None and call.excinfo.errisinstance(LoginBlocked):
+        # CODE-066: fixture'dagi login o'tmadi (vaqtinchalik / noto'g'ri parol) — qolgan testlar ham shu user bilan
+        # yiqiladi (session fixture xatosi keshlanadi) → run to'xtaydi. xdist'da worker shouldstop → controller
+        # hamma worker'ni to'xtatadi (buzuq worker navbatni «yutmaydi»).
+        worker = f" [{_XDIST_WORKER}: {active_profile()}]" if _XDIST_WORKER else ""
+        item.session.shouldstop = f"login to'xtatdi{worker}: {call.excinfo.value}"
     if report.when == "call" and report.failed:
         page = item.funcargs.get("page")
         if page is not None:
@@ -199,7 +262,7 @@ def pytest_runtest_makereport(item, call):
 # ======================================================================================================================
 
 @pytest.fixture
-def auth(page: Page, server: dict) -> Generator[Session, Any, None]:
+def auth(page: Page, server: dict, request) -> Generator[Session, Any, None]:
     """
     Testdan oldin login qiladi (default login/parol), test tugagach logout.
     Qaytaradi: Session — test ichida .switch_filial(...) va .relogin(...) mavjud.
@@ -212,8 +275,15 @@ def auth(page: Page, server: dict) -> Generator[Session, Any, None]:
         # test tugagach avtomatik logout
     """
     authorize(page, server)
+    guard = session_guard.SessionGuard(page, server, relogin=None, label="auth")   # CODE-060
     session = Session(page, server)
     yield session
+    reason = guard.reason()
+    guard.detach()
+    if reason:          # sessiya uzilgan — logout ma'nosiz; test tanasi shu sabab yiqilgan bo'lsa hisob qilingan
+        if not getattr(request.node, "_qa_session_lost", False):
+            raise guard.recover(reason, request.session)
+        return
     try:
         logout(page, server)
     except PlaywrightError as e:

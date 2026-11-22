@@ -13,7 +13,7 @@ from playwright.sync_api import Playwright
 from config.servers import resolve_server
 from config.shards import DEFAULT_PROFILE
 from flows.auth_flow import login, kill_active_session, dashboard_opened, switch_filial
-from utils import trace
+from utils import session_guard, trace
 
 from .data import PROFILE
 
@@ -115,6 +115,9 @@ def e2e_page(playwright: Playwright):
     kill_active_session(page, server)
     dashboard_opened(page, server)
     switch_filial(page, server, server["default_filial"])
+    # CODE-060: 401 / login sahifasi → 1 marta qayta kirish, 5 daqiqada 2-marta → run to'xtaydi (root conftest)
+    session_guard.SessionGuard(page, server, session_guard.make_relogin(page, server, server["default_filial"]),
+                               label="e2e_page")
 
     yield page
 

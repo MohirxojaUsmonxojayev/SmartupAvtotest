@@ -280,8 +280,18 @@ class Session:
 
     def relogin(self, email: str | None = None, password: str | None = None) -> None:
         """Joriy seansdan chiqib, boshqa login/parol bilan qayta kiradi."""
-        logout(self.page, self.server)
-        authorize(self.page, self.server, email=email, password=password)
+        guard = getattr(self.page, "_qa_guard", None)     # CODE-060: ataylab chiqish — uzilish deb hisoblanmaydi
+        if guard is not None:
+            guard.active = False
+        try:
+            logout(self.page, self.server)
+            authorize(self.page, self.server, email=email, password=password)
+        finally:
+            if guard is not None:
+                guard.lost, guard.active = None, True
 
     def logout(self) -> None:
+        guard = getattr(self.page, "_qa_guard", None)     # CODE-060: test ataylab chiqdi — nazorat o'chadi
+        if guard is not None:
+            guard.detach()
         logout(self.page, self.server)
