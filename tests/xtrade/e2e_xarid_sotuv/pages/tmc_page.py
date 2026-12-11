@@ -213,11 +213,32 @@ class TmcPage:
     def _show_all_in_list(self):
         """Ro'yxat filtri: «Показать все» → nofaol yozuvlar ham ko'rinadi.
         Jonli (2026-11-02): smt-data-table-filter funnel → panelda «Показать все» BITTA bosish bilan
-        qo'llanadi («Применить» shart emas)."""
-        self.page.locator("smt-data-table-filter button").first.click()
-        self.page.wait_for_timeout(1_000)
-        self.page.get_by_role("button", name="Показать все", exact=False).first.click()
-        self.page.wait_for_timeout(1_500)
+        qo'llanadi («Применить» shart emas).
+
+        CODE-108: «Создать» grid yuklanishidan OLDIN chiqadi — filtr grid skeleton paytida bosilsa, jadval keyin
+        default `state = A` bilan qayta yuklanib filtrni bekor qiladi (S0 11.12 11:09 trace: «Показать все» bosildi,
+        lekin `:table` so'rovi `state=A` bilan ketdi → nofaol ТМЦ topilmadi). Shuning uchun: (1) grid qatorlari
+        yuklanishini kutamiz; (2) bosgach `state=A`SIZ `:table` javobi kelganini tekshiramiz; kelmasa — 1 marta takror."""
+        self.page.locator("smt-data-table").get_by_text("Активный", exact=True).first.wait_for(state="visible", timeout=30_000)
+
+        def _without_state_filter(r) -> bool:
+            body = r.request.post_data or ""
+            return "inventory_list:table" in r.url and '"state","=","A"' not in body
+
+        for attempt in (1, 2):
+            try:
+                with self.page.expect_response(_without_state_filter, timeout=10_000):
+                    self.page.locator("smt-data-table-filter button").first.click()
+                    self.page.wait_for_timeout(1_000)
+                    self.page.get_by_role("button", name="Показать все", exact=False).first.click()
+                self.page.wait_for_timeout(1_500)
+                return
+            except PlaywrightTimeout:
+                if attempt == 2:
+                    raise AssertionError("«Показать все» filtri qo'llanmadi: `state=A` siz ТМЦ ro'yxat so'rovi 2 urinishda ham kelmadi")
+                warn("«Показать все» qo'llanmadi (state=A siz so'rov kelmadi) — filtr paneli yopilib, 1 marta qayta bosiladi")
+                self.page.keyboard.press("Escape")
+                self.page.wait_for_timeout(1_000)
 
     def toggle_status_in_list(self, name: str):
         """Ro'yxatda: «Неактивный» → («Показать все» filtri) → «Активный». Oxiri Активный — zanjir uchun SHART.
