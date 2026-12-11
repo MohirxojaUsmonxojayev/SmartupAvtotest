@@ -86,6 +86,13 @@ def pytest_configure(config):
     if workers and config.option.dist == "load":
         # -n berilib --dist berilmasa: guruhlar (@xdist_group — bitta zanjir/umumiy sozlama) bitta worker'da qolsin
         config.option.dist = "loadgroup"
+    # CODE-067: worker config'i buyruq qatoridan qayta yig'iladi (xdist remote.setup_config: loadgroup = dist ==
+    # "loadgroup") — yuqoridagi almashtirish worker'ga yetmaydi, guruh suffiksi (@group) qo'yilmaydi va scheduler
+    # guruhlarni ko'rmaydi (20261122-1100_kz_s1: e2e_oylik zanjiri gw0/gw1 ga bo'lindi). Controller qarori
+    # workerinput orqali beriladi (pytest_configure_node), worker shu yerda yoqadi.
+    workerinput = getattr(config, "workerinput", None)
+    if workerinput is not None and workerinput.get("qa_dist") == "loadgroup":
+        config.option.loadgroup = True
     if workers:
         config._qa_workers = ", ".join(f"gw{i}={worker_profile(profile, f'gw{i}')}" for i in range(workers))
     config._qa_profile = active_profile()
@@ -93,6 +100,12 @@ def pytest_configure(config):
     # test-results/runs (scripts/run.sh natijalari) ham o'chardi → plugin artefaktlari alohida papkaga.
     if getattr(config.option, "output", None) == "test-results":
         config.option.output = os.path.join("test-results", "pw")
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_configure_node(node):
+    """xdist controller → worker (CODE-067): yakuniy --dist (pytest_configure'da loadgroup bo'lgan bo'lishi mumkin)."""
+    node.workerinput["qa_dist"] = node.config.option.dist
 
 
 def pytest_report_header(config):

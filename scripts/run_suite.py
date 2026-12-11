@@ -2,7 +2,7 @@
 """
 Test runner (CODE-026) — scripts/run.sh shu faylni `caffeinate -i` ichida chaqiradi.
 
-  run.sh --suite <kz|xs|cb|all> --branch <b> --profile <s0|s1|…> [--no-wait] [--affected [--base <ref>]] [-- pytest args]
+  run.sh --suite <kz|kz_server|kz_bug|kz_cash|xs|cb|all> --branch <b> --profile <s0|s1|…> [--no-wait] [--affected [--base <ref>]] [-- pytest args]
 
   --affected (CODE-027): suite ichidan faqat o'zgarish ta'sir qiladigan testlar (scripts/affected.py, sababi bilan);
              --base — solishtirish asosi (default HEAD~1, ya'ni branch uchidagi oxirgi commit); --head — o'zgarish
@@ -51,10 +51,16 @@ from config.shards import (DEFAULT_PROFILE, SHARDS, ShardConfigError, shard, sha
 
 SUITES = {
     "kz":  ["tests/xtrade/kadry_zarplata"],
+    # CODE-092: Кадры ikki to'plam — bir xil yo'l, marker bo'yicha ajratiladi (SUITE_PYTEST_ARGS)
+    "kz_server": ["tests/xtrade/kadry_zarplata"],     # known_bug ham, cash_blocked ham YO'Q: toza smoke, e2e, unit
+    "kz_bug":    ["tests/xtrade/kadry_zarplata"],     # known_bug markerli hammasi (bugs/ + smoke'dagi xfail'lar)
+    "kz_cash":   ["tests/xtrade/kadry_zarplata"],     # CODE-096: cash_blocked (TASK-2101) — tuzalgach alohida run
     "xs":  ["tests/xtrade/e2e_xarid_sotuv"],
     "cb":  ["tests/xtrade/client_bugs"],
     "all": ["tests/xtrade"],
 }
+SUITE_PYTEST_ARGS = {"kz_server": ["-m", "not known_bug and not cash_blocked"], "kz_bug": ["-m", "known_bug"],
+                     "kz_cash": ["-m", "cash_blocked"]}
 LOCK_POLL_S = 15
 STOP_GRACE_S = 60            # to'xtatishda pytest yakunlashiga (teardown, junit) beriladigan vaqt
 
@@ -457,7 +463,7 @@ def main() -> int:
                 log(f"--affected: branch uchida yo'q yo'llar tashlab ketildi: {gone}")
             log(f"--affected ({a.base}..{a.head or sha[:7]}): {len(selection['selected'])}/{selection['total_tests']} test fayl"
                 + (" — TO'LIQ RUN" if selection["full"] else ""))
-        pytest_args = [*paths, *extra]
+        pytest_args = [*paths, *SUITE_PYTEST_ARGS.get(a.suite, []), *extra]
         cmd = [os.path.join(MAIN, ".venv", "bin", "python"), "-m", "pytest", *pytest_args,
                "--profile", a.profile, f"--junitxml={os.path.join(run_dir, 'junit.xml')}",
                f"--alluredir={os.path.join(run_dir, 'allure-results')}",

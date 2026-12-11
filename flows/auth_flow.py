@@ -228,7 +228,9 @@ def logout(page: Page, server: dict) -> None:
     """Tizimdan chiqadi."""
     if _ui(server) == "new":
         page.locator(_AVATAR_NEW).or_(page.locator(_AVATAR_NEW_INITIAL)).or_(page.locator(_AVATAR_NEW_OLD)).first.click()
-        exit_item = page.locator("[role=menu]:visible").get_by_text("Выйти", exact=True).first
+        # CODE-074: ba'zan (s0, 22.11 — yozuv yaratuvchi client_bugs testlaridan keyin) menyu tarjimasiz chiqadi:
+        # «Выйти» o'rniga i18n kaliti «logout» (yonida «profile», «quick_panel») — ikkalasi ham qabul qilinadi.
+        exit_item = page.locator("[role=menu]:visible").get_by_text(re.compile(r"^\s*(Выйти|logout)\s*$")).first
         expect(exit_item).to_be_visible(timeout=10_000)   # menyu mazmuni — to'g'ri tugma ochilganini tasdiqlaydi
         exit_item.click()
         page.wait_for_url("**/auth/login**", timeout=30_000)
