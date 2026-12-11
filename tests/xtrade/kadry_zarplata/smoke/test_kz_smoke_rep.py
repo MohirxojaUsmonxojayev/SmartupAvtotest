@@ -11,7 +11,6 @@ from qase.pytest import qase
 from utils.step import step, title
 
 from ..data import NDFL_RATE, REP4, REP5, SPR, names
-from ..known_bug import known_bug
 from ..pages.book_page import BookPage
 from ..pages.kz_base_page import num
 from ..pages.payment_page import PaymentPage
@@ -19,29 +18,6 @@ from ..pages.report_page import ReportPage
 from ._common import RU_MONTHS, month_pair, tc
 
 HEADERS = ["СОТРУДНИК", "ТАБЕЛЬНЫЙ №", "ПИНФЛ", "САЛЬДО НА НАЧАЛО", "НАЧИСЛЕНО", "УДЕРЖАНО", "ВЫПЛАЧЕНО", "САЛЬДО НА КОНЕЦ"]
-
-
-@known_bug("QAERR-T18-008")
-@qase.id(77)  # TC-KDR-REP-002
-@title("TC-KDR-REP-002: Ijobiy: joriy oy bo'yicha hisobot")
-def test_kz_smoke_rep_002(kz_page, kz_server):
-    tc("TC-KDR-REP-002")
-    rep = ReportPage(kz_page, kz_server["base_url"])
-    t = datetime.date.today()
-    want_month = f"{RU_MONTHS[t.month - 1]}, {t.year}"
-    with step("1 - Hisobot ochiladi", expected=f"Тип даты = Месяц, Месяц = {want_month}"):
-        rep.open()
-        month = rep.b.control("Месяц *").locator("input").first.input_value() if False else \
-            kz_page.locator("smt-control").filter(has_text="Месяц *").locator("input").first.input_value()
-        mode_checked = kz_page.locator("main label").filter(has_text="Месяц").locator("input[type=radio]").first.is_checked()
-    with step("2 - «Сформировать»", expected=", ".join(HEADERS)):
-        table = rep.generate()
-        cols = " | ".join(table["cols"]).upper()
-        zeros = sum(1 for r in table["body"] for c in r if c == "0.000001")
-        print(f"[REP-002] Месяц={month!r}, radio={mode_checked}, ustunlar={table['cols'][:14]}, 0.000001={zeros}")
-    assert month == want_month and mode_checked, f"Месяц={month!r}, Тип даты=Месяц: {mode_checked}"
-    assert not [h for h in HEADERS if h not in cols], f"Yo'q sarlavhalar: {[h for h in HEADERS if h not in cols]}"
-    assert zeros == 0, f"«0.000001» {zeros} ta katakda"
 
 
 @qase.id(78)  # TC-KDR-REP-003

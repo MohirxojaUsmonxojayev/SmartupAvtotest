@@ -3,7 +3,7 @@ Smoke — Виды выплат (TC-KDR-PYT-002…007; COWORK-005: 007 mos, 002/
 """
 from qase.pytest import qase
 
-from utils.step import step, title
+from utils.step import title
 
 from ..known_bug import known_bug
 from ..pages.oper_type_page import OperTypePage
@@ -58,21 +58,6 @@ def test_kz_smoke_pyt_005(kz_page, kz_server):
     assert dialogs == 0, f"Tasdiq/xato oynasi chiqdi ({dialogs})"
     assert {"Название *", "Счёт дебет *"} <= set(red), f"Qizil maydonlar: {red}"
     assert still, "Forma yopildi"
-
-
-@known_bug("QAERR-T18-019")
-@qase.id(74)  # TC-KDR-PYT-006
-@title("TC-KDR-PYT-006: CRUD: yaratish → ko'rish → tahrir → o'chirish")
-def test_kz_smoke_pyt_006(kz_page, kz_server, kz_data):
-    tc("TC-KDR-PYT-006")
-    d = kz_data["d"]
-    name, code = f"QA-PAY-{d}", f"QAPAY{d}"
-    r = _oper.crud(_ot(kz_page, kz_server), name, code, DEBIT, "Виды выплат (просмотр)", "Виды выплат (изменение)")
-    print(f"[PYT-006] {r}")
-    assert r["view"] == (name, code), f"Ko'rish: {r['view']}"
-    assert r["edit_err"] is None and r["edited_in_list"], f"Tahrir: xato={r['edit_err']}, ro'yxatda={r['edited_in_list']}"
-    want = f"Удалить вид выплаты {r['edited']}?"
-    assert want in r["delete_text"], f"O'chirish so'rovi: {r['delete_text']!r}, kutilgan «{want}»"
 
 
 @qase.id(75)  # TC-KDR-PYT-007

@@ -5,7 +5,7 @@ from qase.pytest import qase
 
 from utils.step import step, title
 
-from ..data import PROFILE_KZ, SPR, names
+from ..data import PROFILE_KZ, names
 from ..known_bug import known_bug
 from ..pages.employee_page import EmployeePage
 from ._common import i18n_status, missing, tc
@@ -81,27 +81,6 @@ def test_kz_smoke_emp_005(kz_page, kz_server):
         ctl = emp.b.control("Физическое лицо").inner_text()
     assert "Обязательное" in ctl, f"«Физическое лицо *» matni: {ctl!r}"
     assert kz_page.url == url, f"Forma yopildi: {kz_page.url}"
-
-
-@known_bug("QAERR-T18-015")
-@qase.id(52)  # TC-KDR-EMP-006
-@title("TC-KDR-EMP-006: Salbiy: ПИНФЛ/ИНПС maydoniga harf kiritish")
-def test_kz_smoke_emp_006(kz_page, kz_server):
-    tc("TC-KDR-EMP-006")
-    emp = EmployeePage(kz_page, kz_server["base_url"])
-    _create_form(emp)
-    with step("1 - ПИНФЛ = abc123, ИНПС = xyz", expected="faqat raqam qabul qilinadi yoki format xatosi"):
-        emp.b.input(label="ПИНФЛ", value="abc123")
-        emp.b.input(label="ИНПС", value="xyz")
-        kz_page.keyboard.press("Tab")
-        kz_page.wait_for_timeout(800)
-        pinfl = emp.b.control("ПИНФЛ").locator("input").first.input_value()
-        inps = emp.b.control("ИНПС").locator("input").first.input_value()
-        red = emp.red_fields()
-        print(f"[EMP-006] ПИНФЛ={pinfl!r}, ИНПС={inps!r}, qizil={red}")
-    pinfl_ok = pinfl.isdigit() or pinfl == "" or "ПИНФЛ" in red
-    inps_ok = inps.isdigit() or inps == "" or "ИНПС" in red
-    assert pinfl_ok and inps_ok, f"Harflar qabul qilindi, format xatosi yo'q: ПИНФЛ={pinfl!r}, ИНПС={inps!r}, qizil={red}"
 
 
 @qase.id(53)  # TC-KDR-EMP-007

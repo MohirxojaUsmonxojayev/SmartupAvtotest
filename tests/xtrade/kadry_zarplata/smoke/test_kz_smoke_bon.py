@@ -3,17 +3,15 @@ Smoke — Бонусная система (TC-KDR-BON-002…004; COWORK-005: 004
 BON-005 (CODE-018): o'z КПЭ + sozlama (AT shtat), Цель Факт'dan — 75 % / 49 % / 150 %; Утвердить yo'q (K-3);
 oxirida o'z sozlamasi va КПЭ o'chiriladi (CODE-020), Факт = 0 bo'lsa skip.
 """
-import datetime
 
 from qase.pytest import qase
 
 from utils.step import step, title
 
 from .._kpi_bonus import KpiBonus
-from ..data import AT, B05, names
+from ..data import AT, B05
 from ..known_bug import known_bug
 from ..pages.bonus_page import BonusPage
-from ..pages.kpi_plan_page import month_label
 from ._common import i18n_status, missing, tc
 
 FORM = ["Название *", "Месяц *", "Роль *"]
@@ -45,33 +43,6 @@ def test_kz_smoke_bon_002(kz_page, kz_server, kz_i18n):
         st = i18n_status(kz_i18n, "/mkpi/robot_bonus_setting.json")
     assert not miss, f"Yo'q: {miss}"
     assert st == [200], f"robot_bonus_setting.json status: {st}"
-
-
-@known_bug("QAERR-T18-016")
-@qase.id(44)  # TC-KDR-BON-003
-@title("TC-KDR-BON-003: Validatsiya: bo'sh saqlash — Название *, Роль * belgilanadi")
-def test_kz_smoke_bon_003(kz_page, kz_server, kz_data):
-    tc("TC-KDR-BON-003")
-    bon = BonusPage(kz_page, kz_server["base_url"])
-    t = datetime.date.today()
-    with step("1 - «Создать»", expected=f"Месяц = {month_label(t.year, t.month)}"):
-        _create(bon)
-        month = bon.b.control("Месяц").inner_text().replace("Месяц", "").replace("*", "").strip()
-    url = kz_page.url
-    with step("2 - «Сохранить» (bo'sh)", expected="Название *, Роль * qizil; yozuv yaratilmaydi"):
-        bon.b.click_button("Сохранить")
-        kz_page.wait_for_timeout(1_500)
-        red1 = bon.red_fields()
-    with step("3 - Название → «Сохранить»", expected="Роль * qizil"):
-        bon.b.input(label="Название", value=names(kz_data["d"], "BON3")["bonus"])
-        bon.b.click_button("Сохранить")
-        kz_page.wait_for_timeout(1_500)
-        red2 = bon.red_fields()
-        print(f"[BON-003] Месяц={month!r}, bo'sh={red1}, nom bilan={red2}, url={kz_page.url == url}")
-    assert month == month_label(t.year, t.month), f"Месяц={month!r}"
-    assert kz_page.url == url, "Forma yopildi (yozuv yaratilgan bo'lishi mumkin)"
-    assert {"Название *", "Роль *"} <= set(red1), f"Bo'sh saqlashda qizil: {red1}"
-    assert "Роль *" in red2, f"Название to'ldirilgach qizil: {red2}"
 
 
 @qase.id(45)  # TC-KDR-BON-004

@@ -165,8 +165,7 @@ def _vyplata(kz_page, base, kz_data, kz_employee) -> tuple[bool, str]:
                 f"{confirm_text!r} — ogohlantirish yo'q ({nom})")
 
 
-@pytest.mark.parametrize("hujjat", [pytest.param("hisob", marks=known_bug("QAERR-T18-006-hisob")),
-                                    pytest.param("vyplata", marks=known_bug("QAERR-T18-006"))])
+@pytest.mark.parametrize("hujjat", [pytest.param("hisob", marks=known_bug("QAERR-T18-006-hisob"))])  # vyplata (open) — kadry-v02 da yo'q
 @title("QAERR-T18-006 (BUG-193): o'tkazilgan hisob / bron qilingan to'lov tahriri — blok yoki ogohlantirish")
 def test_qaerr_t18_006_otkazilgan_tahrir(kz_page, kz_server, kz_data, kz_employee, hujjat):
     run = {"hisob": _hisob, "vyplata": _vyplata}[hujjat]

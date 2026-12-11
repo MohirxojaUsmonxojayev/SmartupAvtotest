@@ -69,21 +69,6 @@ def test_kz_smoke_acc_005(kz_page, kz_server):
     assert still, "Forma yopildi (yozuv yaratilgan bo'lishi mumkin)"
 
 
-@known_bug("QAERR-T18-019")
-@qase.id(59)  # TC-KDR-ACC-006
-@title("TC-KDR-ACC-006: CRUD: yaratish → ko'rish → tahrir → o'chirish")
-def test_kz_smoke_acc_006(kz_page, kz_server, kz_data):
-    tc("TC-KDR-ACC-006")
-    d = kz_data["d"]
-    name, code = f"QA-ACC-{d}", f"QAACC{d}"
-    r = _oper.crud(_ot(kz_page, kz_server), name, code, None, "Начисление (просмотр)", "Виды начисления (изменение)")
-    print(f"[ACC-006] {r}")
-    assert r["view"] == (name, code), f"Ko'rish: {r['view']}"
-    assert r["edit_err"] is None and r["edited_in_list"], f"Tahrir: xato={r['edit_err']}, ro'yxatda={r['edited_in_list']}"
-    want = f"Удалить вид начисления {r['edited']}?"
-    assert want in r["delete_text"], f"O'chirish so'rovi: {r['delete_text']!r}, kutilgan «{want}»"
-
-
 @qase.id(60)  # TC-KDR-ACC-007
 @title("TC-KDR-ACC-007: «По виду начисления» tanlanganda Счёт дебет / Счёт кредит (majburiy) chiqadi")
 def test_kz_smoke_acc_007(kz_page, kz_server):

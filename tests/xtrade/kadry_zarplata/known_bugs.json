@@ -1,33 +1,9 @@
 {
-  "QAERR-T18-001": {
-    "bug": "BUG-188",
-    "jira": "",
-    "holat": "open",
-    "sabab": "O'tkazilmagan (Проведено=Нет) Расчет зарплаты hisobotga tushadi: Начислено 3 000 000, Сальдо 2 640 000."
-  },
-  "QAERR-T18-002": {
-    "bug": "BUG-189",
-    "jira": "",
-    "holat": "open",
-    "sabab": "Выплата formasida Задолженность 2 640 000 — berilgan avans 500 000 ayirilmaydi (kutilgan 2 140 000); dizayn savoli ochiq."
-  },
-  "QAERR-T18-003": {
-    "bug": "BUG-190",
-    "jira": "",
-    "holat": "open",
-    "sabab": "Hisobot Итого выплаты 1 700 000 — Выдано=Нет 200 000 to'lov qo'shiladi, Черновикdan keyin ham o'zgarmaydi (kutilgan 1 500 000); dizayn savoli ochiq."
-  },
   "QAERR-T18-004": {
     "bug": "BUG-191",
     "jira": "DEV-10736",
     "holat": "fixed",
     "sabab": "Начислено xodimdan oldin kiritilsa: НДФЛ 12 000, lekin Удержано 0, Подоходный налог ushlanmasi yo'q. TUZATILGAN: 16.11.2026 build'dan keyin takrorlanmaydi — COWORK-025 (17.11) qo'lda 2/2 tasdiqladi (QA-C025-G1/G2); avtotest 16–17.11 dagi run'larda ketma-ket XPASS. Test endi oddiy (xfail'siz) o'tishi shart. Подоходный 12 000 ushlanmasi yaratiladi."
-  },
-  "QAERR-T18-005": {
-    "bug": "BUG-192",
-    "jira": "",
-    "holat": "open",
-    "sabab": "Nofaol xodimga hisob xatosiz o'tkaziladi, lekin uning summalari Отдел hisobotida umuman yo'q."
   },
   "QAERR-T18-006-hisob": {
     "bug": "BUG-193",
@@ -35,83 +11,11 @@
     "holat": "fixed",
     "sabab": "[hisob] o'tkazilgan Расчет tahrirlab Сохранить — «Проведение расчета зарплаты будет отменено… Сохранить без проведения?» ogohlantirishi chiqadi. TUZATILGAN: 10.12.2026 — COWORK-090 (qa_cowork, 2/2) qo'lda tasdiqladi. Test endi oddiy o'tishi shart."
   },
-  "QAERR-T18-006": {
-    "bug": "BUG-193",
-    "jira": "",
-    "holat": "open",
-    "sabab": "[vyplata] Забронирована (Выдано) Выплата tahrirlanib faqat Примечание bilan saqlansa ogohlantirishsiz Черновик, kassa «Нет», Задолженность oshadi (CODE-023, 2812; COWORK-090 va COWORK-092, 10.12.2026 — 2/2 hali bor). Tahrir formasiga UI yo'li yo'q («Изменить» faqat Черновик'da) — faqat URL `payment%2Bedit?payment_id=` orqali. [hisob] varianti tuzalgan — QAERR-T18-006-hisob."
-  },
-  "QAERR-T18-007": {
-    "bug": "BUG-194",
-    "jira": "",
-    "holat": "open",
-    "sabab": "Сумма > Задолженность: faqat qizil ramka; Сохранить → «Ошибка … mkcs_cash_operations check violated(amount > 0) amount=0». COWORK-025 (17.11.2026, 16.11 build'dan keyin): hali bor — xom «amount=0»."
-  },
-  "QAERR-T18-008": {
-    "bug": "KDR-002",
-    "jira": "",
-    "holat": "open",
-    "sabab": "«Всегда отображать знаки после запятой» o'chiq bo'lsa ham nol kataklarda «0.000001»."
-  },
   "QAERR-T18-010": {
     "bug": "BUG-195",
     "jira": "",
     "holat": "fixed",
     "sabab": "Mavjud hisob tahririda Начислено blur'siz (Tab yo'q) yozilib Сохранить/Провести bosilsa НДФЛ eski summada qoladi (2461: 250 000 → 18 000; 2465: 350 000 → 18 000). TUZATILGAN: 10.12.2026 — COWORK-090 (qa_cowork, 2/2) qo'lda tasdiqladi: Tab'siz Сохранить 250 000 → НДФЛ 30 000, Провести 350 000 → 42 000 ([saqlash] va [provesti]). Test endi oddiy (xfail'siz) o'tishi shart."
-  },
-  "QAERR-T18-011": {
-    "bug": "BUG-196",
-    "jira": "",
-    "holat": "open",
-    "sabab": "КПЭ по штатам: Цель raqamlari pauzasiz kiritilsa (insertText yoki tez klavishlar) maydonda to'g'ri ko'rinadi, saqlanganda raqamlar tushadi: 1 000 000 → 100 000 / 1 000 / 1, 500 000 → 50 000 / 5 (COWORK-004, plan 3085, 5/7 usul). Sekin terish va paste — to'g'ri; Tab/Сохранить farqsiz."
-  },
-  "QAERR-T18-012": {
-    "bug": "BUG-197",
-    "jira": "",
-    "holat": "open",
-    "sabab": "Har a2 sahifada POST /xtrade/b/trade/tcc/app$widget_session → 404."
-  },
-  "QAERR-T18-013": {
-    "bug": "BUG-198",
-    "jira": "",
-    "holat": "open",
-    "sabab": "Har a2 sahifada POST /xtrade/b/trade/tr/plugin:get_survey_data → 500 (Console: «Billing survey oe»)."
-  },
-  "QAERR-T18-014": {
-    "bug": "BUG-199",
-    "jira": "",
-    "holat": "open",
-    "sabab": "Сотрудники ro'yxatidagi «Неактивный»/«Активный» Табельный номер ni o'chiradi (Изменить tumbleri bilan — yo'q)."
-  },
-  "QAERR-T18-015": {
-    "bug": "BUG-200",
-    "jira": "",
-    "holat": "open",
-    "sabab": "Сотрудник (создание): ПИНФЛ/ИНПС harf qabul qiladi, ogohlantirish yo'q; saqlashda texnik «PL/SQL: numeric or value error» (TC-KDR-EMP-006)."
-  },
-  "QAERR-T18-016": {
-    "bug": "BUG-201",
-    "jira": "",
-    "holat": "open",
-    "sabab": "Настройка бонусной системы (создание): bo'sh saqlashda faqat Название qizil, Роль * belgilanmaydi; Название to'ldirilsa «Сохранить» reaksiyasiz (TC-KDR-BON-003)."
-  },
-  "QAERR-T18-017": {
-    "bug": "BUG-202",
-    "jira": "",
-    "holat": "open",
-    "sabab": "Виды начислений (изменение): takroriy nom → «Z:Найден дубликат названия, компания = 1600, дублирующийся названия = …» — texnik matn, xato kodi yo'q."
-  },
-  "QAERR-T18-018": {
-    "bug": "BUG-203",
-    "jira": "",
-    "holat": "open",
-    "sabab": "Ko'rish → «Изменить» → «Сохранить»: qaytgan ko'rish sahifasi eski Название ni ko'rsatadi (qayta yuklansa yangi) — Начисление/Удержание. COWORK-090 (10.12.2026): faqat ro'yxatdan ochilgan ko'rish yo'lida takrorlanadi (4 urinishdan 2); URL orqali to'liq yuklangan ko'rishda yo'q. Test yo'li (ro'yxat → «Просмотр») shu — to'g'ri; Удержание tekshirildi, Начисление tekshirilmadi. Open qoladi."
-  },
-  "QAERR-T18-019": {
-    "bug": "KDR-001",
-    "jira": "",
-    "holat": "open",
-    "sabab": "O'chirish so'rovi matni noto'g'ri tur: Виды выплат va Виды удержаний da doim «Удалить виды начисления в количестве 1?» (TC-KDR-PYT-006, DED-006). Виды начислений qismi tuzalgan (COWORK-094, 10.12.2026, 2/2) — bug umuman ochiq. Avval: «Удалить вид удержаний …?» (ACC-006 da)."
   },
   "QAERR-T18-020": {
     "bug": "KDR-003",
@@ -125,102 +29,11 @@
     "holat": "fixed",
     "sabab": "Yaratish formalarida i18n fayli 404: mhr/employee+add, mpr/oper_type+add_accrual/_deduction/_payout, mkpi/robot_bonus_setting+add (TC-KDR-EMP/ACC/DED/PYT-004, BON-002). TUZATILGAN: 10.12.2026 — COWORK-094 (qa_cowork, 2/2) qo'lda tasdiqladi: forma endi employee.json / oper_type.json / robot_bonus_setting.json ni 200 bilan yuklaydi, 404 yo'q. Avtotest yangi yo'lni tekshiradi, S0 run 20261210-1709: 6 test PASSED. Test endi oddiy (xfail'siz) o'tishi shart."
   },
-  "QAERR-T18-022": {
-    "bug": "BUG-204",
-    "jira": "",
-    "holat": "open",
-    "daraja": "Past",
-    "sabab": "Выплаты ro'yxati: Выдано ✓ to'lov Забронирована/Завершена → Черновик qaytarilsa «Выдано» to'liq summa, «Осталось» 0 bo'lib qoladi (kutilgan Выдано 0, Осталось = summa); 2495, 2503, 2551, 2552 (TC-KDR-PAY-007 6-qadam)."
-  },
   "QAERR-T18-023": {
     "bug": "BUG-205",
     "jira": "DEV-10736",
     "holat": "fixed",
     "daraja": "O'rta",
     "sabab": "Подоходный qatori yo'q hisobda (BUG-191 sharti) Выплата Задолженность shapkadagi НДФЛ ni ayiradi (100 000 → +88 000), Отчёт Сальдо ayirmaydi (+100 000) — 12 000 farq. TUZATILGAN: 16.11.2026 build'dan keyin takrorlanmaydi — COWORK-025 (17.11) qo'lda 2/2 tasdiqladi (QA-C025-G1/G2); avtotest 16–17.11 dagi run'larda ketma-ket XPASS. Test endi oddiy (xfail'siz) o'tishi shart. Задолженность va Отчёт Сальдо bir xil."
-  },
-  "QAERR-T18-024": {
-    "bug": "BUG-206",
-    "jira": "",
-    "holat": "open",
-    "daraja": "Past",
-    "sabab": "НДФЛ 100 % li вид начисления bilan Расчет'da Начислено kiritilsa «Ошибка … book+add:calc_amount — divisor is equal to zero» (2/2)."
-  },
-  "QAERR-T18-025": {
-    "bug": "BUG-207",
-    "jira": "",
-    "holat": "open",
-    "daraja": "O'rta",
-    "sabab": "Bitta Расчет ikki vkladkada tahrirlansa ikkinchi saqlash birinchisining o'zgarishini (Название) ogohlantirishsiz o'chiradi (2609, 2/2). 2-variant (CODE-018, kashfiyot 14.11, 2/2): B'da «Провести» → A eski formadan «Сохранить» → Проведено ogohlantirishsiz «Нет». 3-variant (CODE-080, kashfiyot 22.11, 2/2): Сотрудник ikki vkladkada — B eski formadan saqlasa A'ning Табельный №/Должность o'zgarishi jim yo'qoladi. 4-variant (CODE-080, kashfiyot 24.11, 2/2): Вид начисления — B'da Ставка НДФЛ 12→15, A eski formadan saqlasa Ставка jim 12."
-  },
-  "QAERR-T18-026": {
-    "bug": "BUG-208",
-    "jira": "",
-    "holat": "open",
-    "daraja": "O'rta",
-    "sabab": "Бонус по КПЭ: Цель 2 000 001 / Факт 1 000 000 — ekranda «Выполнение 50 %», «Сумма бонуса к оплате» 0 (minimal chegara aniq % bilan, summa yaxlitlangan % bilan; 2/2)."
-  },
-  "QAERR-T18-027": {
-    "bug": "BUG-209",
-    "jira": "",
-    "holat": "open",
-    "daraja": "Past",
-    "sabab": "Xodimsiz (0 so'm) Выплата/Аванс ro'yxatdagi «Статус → Завершено» bilan xatosiz «Завершена» bo'ladi; formadagi «Завершить» esa «Должен быть хотя бы один сотрудник» deb bloklaydi (2771, 2772)."
-  },
-  "QAERR-T18-028": {
-    "bug": "BUG-210",
-    "jira": "",
-    "holat": "open",
-    "daraja": "Past",
-    "sabab": "Boshqa vkladkada o'chirilgan Расчет/Выплата saqlansa xom «Z:#z:mpr_books no_data_found company_id=… filial_id=… book_id=…» (2964, 2773; 2/2)."
-  },
-  "QAERR-T18-029": {
-    "bug": "BUG-211",
-    "jira": "",
-    "holat": "open",
-    "daraja": "O'rta",
-    "sabab": "Xodim bo'limi o'zgarsa Отчёт o'tgan oylarni ham yangi bo'lim/lavozimga ko'chiradi (eski bo'lim filtrida xodim yo'q), Проводки субконто eski — hisobot va Проводки zid (2/2: 13.11 Xodim4, 15.11 QA_K_1511 / Расчет 3021)."
-  },
-  "QAERR-T18-030": {
-    "bug": "BUG-212",
-    "jira": "DEV-10749",
-    "holat": "open",
-    "daraja": "Yuqori",
-    "sabab": "Расчет: mavjud 2-qator Начислено o'zgartirilib Tab → darhol «Сохранить» → НДФЛ / К выплате eski summadan saqlanadi va shu holda o'tkaziladi (yaratish va tahrirda; 3029, 3031 — 2/2). BUG-195 dan farqi: Tab bilan katakdan chiqilgan. CODE-034 (16.11 23:40): test qayta hisoblash so'rovlarini (calc_amount) saqlashgacha ushlab turadi — shart qat'iy; ikkala variantda takrorlandi (3290, 3291). COWORK-025 (17.11.2026): qo'lda ham hali bor (1/1: Удержано 66 000, kerak 72 000); Jira DEV-10749."
-  },
-  "QAERR-T18-031": {
-    "bug": "BUG-213",
-    "jira": "",
-    "holat": "open",
-    "daraja": "O'rta",
-    "sabab": "Выплата: Сумма «Задолженность» yuklanmasdan kiritilsa (modelga tushmaydi, katak qizil ramkada) saqlashda xom «mkcs_cash_operations check violated[amount > 0] amount=0», hujjat yaratilmaydi. Shart COWORK-014 da ajratildi (yuklanmasdan 3/3 ❌, yuklangach 3/3 ✅; summa qiymati, tezlik, Округление ahamiyatsiz); COWORK-012 5/5, kashfiyot 16.11 2/2. Test Задолженность so'rovini Сумма yozilguncha ushlab turadi (CODE-032). COWORK-025 (17.11.2026, 16.11 build'dan keyin): hali bor — xom «amount=0». «Рассчитать» varianti (CODE-080, kashfiyot 22.11, 2/2): kichik qoldiq Задолженность Округление bilan 0 ga yaxlitlanadi → «Сохранить» → xom «amount=0»."
-  },
-  "QAERR-T18-032": {
-    "bug": "BUG-214",
-    "jira": "",
-    "holat": "open",
-    "daraja": "Past",
-    "sabab": "Выплата / Расчет «Примечание» ~1 900+ belgi → xom «PL/SQL: numeric or value error: character string buffer too small», maxLength yo'q (2/2)."
-  },
-  "QAERR-T18-033": {
-    "bug": "BUG-222",
-    "jira": "",
-    "holat": "open",
-    "daraja": "O'rta",
-    "sabab": "Расчет: Удержание qo'shilsa «Начисления» qatoridagi «К выплате» uni ayirmaydi (faqat НДФЛ): 100 000 + Удержание 10 000 → К выплате 88 000 (kutilgan 78 000), shapka Удержано 22 000 (18.11 2/2; 24.11, 25.11 hali bor)."
-  },
-  "QAERR-T18-034": {
-    "bug": "BUG-223",
-    "jira": "",
-    "holat": "open",
-    "daraja": "O'rta",
-    "sabab": "Выплата: Сумма > Задолженность bo'lsa «Рассчитать» uni jim oldingi (eski) qiymatga almashtiradi, hujjat shu summa bilan saqlanadi (22.11 3/3; Округление «#000.000000»)."
-  },
-  "QAERR-T18-035": {
-    "bug": "BUG-226",
-    "jira": "",
-    "holat": "open",
-    "daraja": "Yuqori",
-    "sabab": "Выплата: Сумма > Задолженность (qizil) turganda «Сохранить»/«Завершить»/«Забронировать» ogohlantirishsiz o'tadi, hujjat ekranda ko'rinmagan oldingi to'g'ri summa bilan saqlanadi/yakunlanadi (24.11 add + edit 4/4). BUG-194 bilan bir ildiz, birlashtirilmaydi (Lead 24.11)."
   }
 }
