@@ -10,6 +10,7 @@ Jonli tasdiqlangan (11.11.2026, saqlamasdan): Create /a2/anor/mdeal/order/order%
 Arxiv: Статус ustuni dropdown → «Архив» → «Да» (T18_javob_4: Тип оплаты yo'q → A02-16-047; tashqi tizimga yuborish yo'q).
 """
 import re
+import time
 
 from playwright.sync_api import expect
 
@@ -78,12 +79,26 @@ class KzOrderPage(SaleOrderPage):
         raise RuntimeError(f"Yangi buyurtma ИД aniqlanmadi: yangi={new}")
 
     def order_ids(self, client: str, reopen: bool = True) -> list[str]:
+        """Klient qatorlaridagi ИД'lar. CODE-112: `search()` har `:table` javobini qidiruv deb qabul qiladi — saqlashdan
+        keyin ro'yxatning FILTRLANMAGAN (kech kelgan) javobi o'qilib, boshqa mijozlar ИД'lari «yangi» bo'lib chiqqan
+        (S0 11.12 16:16, e2e_03: yangi=47 ta). Shuning uchun: (1) qatorlar FAQAT shu mijoznikiga aylanishi kutiladi (15 s);
+        (2) baribir faqat mijoz nomi bor qatorlardan ИД olinadi."""
         if reopen:
             self.open_list()
             self._kz.search(client)      # CODE-043: javobga bog'langan
+        rows_sel = "smt-data-table .smt-data-row"
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            texts = [r.inner_text() or "" for r in self.page.locator(rows_sel).all()]
+            if texts and all(client in t for t in texts):
+                break
+            self.page.wait_for_timeout(500)
         out = []
-        for r in self.page.locator("smt-data-table .smt-data-row").all():
-            m = re.search(r"(?<!\d)\d{5,7}(?!\d)", r.inner_text() or "")
+        for r in self.page.locator(rows_sel).all():
+            text = r.inner_text() or ""
+            if client not in text:
+                continue
+            m = re.search(r"(?<!\d)\d{5,7}(?!\d)", text)
             if m:
                 out.append(m.group(0))
         return out
