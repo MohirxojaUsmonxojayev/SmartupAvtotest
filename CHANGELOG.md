@@ -1,0 +1,15 @@
+# CHANGELOG
+
+## v0.2 — Кадры и зарплата (kz_server)
+Asos: v0.1 + `tests/xtrade/kadry_zarplata/` (commit'lar 5fc843c, 23a469b, 9bffc7d).
+- **95 test** (`pytest tests/xtrade/kadry_zarplata -m "not known_bug and not cash_blocked"`): smoke, e2e/bonus 01–07, e2e/oylik 01–02, `bugs/` dan 4 ta tuzatilgan bug fayli (004, 006-hisob, 010, 023), unit testlar.
+- S0 da ketma-ket run'lar: 95/95 (11.12 18:13; 12.12 10:17 va 10:36).
+- v0.2 da YO'Q: cash testlar (8 ta: PAY-007/009/011/012/013 va e2e/oylik 03–05 — cash `operation_list:table` 500, TASK-2101), ochiq bug testlari, `bug_cases/`, client_bugs.
+- Ma'lum cheklov: cash 500 (TASK-2101) tuzalmaguncha cash testlar kiritilmaydi. 10 ta bonus test S1 profilida skip bo'ladi.
+- `pytest.ini`: `kz`, `known_bug`, `cash_blocked`, `e2e_bonus` marker'lari.
+
+## v0.1 — login + xarid→sotuv E2E (98b5fa7, 11.12.2026)
+- Login testlari: `tests/xtrade/test_login.py`, `tests/online/test_login.py` (2 test).
+- Xarid→sotuv E2E: `tests/xtrade/e2e_xarid_sotuv/` — **17 test** (TC-E2E-01…17).
+- GitHub Actions: `e2e.yml` (`workflow_dispatch` + nightly `schedule` 02:00 UTC); global `--reruns` yo'q.
+- Tasdiq: CI run 48734336454 (11.12) — 17/17; S0 da lokal 17/17.
