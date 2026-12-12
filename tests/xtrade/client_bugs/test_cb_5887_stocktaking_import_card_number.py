@@ -111,7 +111,10 @@ def test_cb_5887_stocktaking_import_card_number(auth, page: Page, server: dict, 
         b.goto_retry(base + BALANCE)
         page.get_by_role("button", name="Детали").first.click(timeout=30_000)
         expect(page).to_have_url(re.compile(r"balance_list%2Bdetail|balance_list\+detail"), timeout=30_000)
-        page.get_by_placeholder("Поиск...").first.wait_for(timeout=30_000)
+        # Sahifa almashinuvida eski ro'yxat bir muddat DOM'da qoladi — `.first` uning «Поиск...» iga yozib yuborardi.
+        expect(page.get_by_text("Остатки ТМЦ (детали)").first).to_be_visible(timeout=30_000)
+        expect(page.get_by_placeholder("Поиск...")).to_have_count(1, timeout=30_000)
+        expect(page.locator("main .smt-data-row").first).to_be_visible(timeout=30_000)
         b.search_list(card)
         row = page.locator("main .smt-data-row").filter(has_text=card).first
         expect(row).to_be_visible(timeout=30_000)

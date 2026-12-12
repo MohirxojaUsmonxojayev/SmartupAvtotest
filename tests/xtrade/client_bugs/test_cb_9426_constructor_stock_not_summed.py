@@ -9,11 +9,12 @@ Faqat o'qish, davr 01.09.2026–20.11.2026 (o'tgan davr). Jonli (s0, 26.11.2026)
 «Значения» = «Остатки» (ustun «Текущие остатки»); «Дата доставки» (⇄ Месяц) qo'shilgach qator = ТМЦ × oy (faqat shu
 oyda Архив yetkazishi bo'lgan oylar — ya'ni harakat bor). 3-qadam (ИТОГО oylar soniga ko'paymaydi) birinchi
 tekshiriladi; 2-qadam (TC: har oy — o'sha oy oxiridagi qoldiq, harakat bo'lsa bir xil son takrorlanmaydi) oxirida.
-26.11 jonli: TMS-1 Sentyabr va Noyabr qatorlarida bir xil 1 469 (joriy qoldiq) — TC kutganidan farq: test yiqiladi
-(CLAUDE.md 3-qoida), Muammo — Cowork/Mokhir aniqlashtiradi («Текущие остатки» oylar bo'yicha oy oxiri qoldig'imi yoki
-joriy qoldiqmi).
+26.11 jonli: TMS-1 Sentyabr va Noyabr qatorlarida bir xil 1 469 (joriy qoldiq) — TC kutganidan farq.
+Mokhir qarori (12.12.2026, COWORK-099): bug tasdiqlandi — BUG-230 / TASK-2184 (oylar kesimida joriy qoldiq
+takrorlanadi), BUG-228 / TASK-2135 (ИТОГО = ustundagi eng katta qiymat) — strict xfail + `cb_bug`.
 """
 import allure
+import pytest
 from playwright.sync_api import Page
 from qase.pytest import qase
 
@@ -53,6 +54,10 @@ def _rows(head: list[str], body: list[list[str]]) -> tuple[dict[str, dict[str, f
     return out, itogo
 
 
+@pytest.mark.cb_bug
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="BUG-228 (TASK-2135), BUG-230 (TASK-2184): «Текущие остатки» ИТОГО = MAX; oylarda joriy "
+                          "qoldiq takrorlanadi")
 @qase.id(140)  # TC-CB-9426
 @title("TC-CB-9426 (DEV-9426): Конструктор «Остатки» — oylik guruhlashda qoldiq jamlanmaydi/takrorlanmaydi")
 def test_cb_9426_constructor_stock_not_summed(auth, page: Page, server: dict):
@@ -60,26 +65,29 @@ def test_cb_9426_constructor_stock_not_summed(auth, page: Page, server: dict):
     base = server["base_url"]
     auth.switch_filial(server["default_filial"])
 
-    with step("0 - «Остатки» ✓ («Строки» = ТМЦ, «Значения» = Остатки) → «Просмотр»: ТМЦ bo'yicha ИТОГО"):
-        _open(b, base)
-        assert "ТМЦ" in _zone(page, "R") and "Остатки" in _zone(page, "V"), (_zone(page, "R"), _zone(page, "V"))
-        h0, b0 = C.preview_rows(page, head_has=STOCK)
-        allure.attach("\n".join(" ¦ ".join(r) for r in [h0, *b0]), name="ТМЦ bo'yicha")
-        tmc, tmc_total = C.totals(h0, b0, STOCK)
-        if not tmc:
-            raise RuntimeError(f"Old shart: {PERIOD} da qoldiq ma'lumoti yo'q")
+    try:
+        with step("0 - «Остатки» ✓ («Строки» = ТМЦ, «Значения» = Остатки) → «Просмотр»: ТМЦ bo'yicha ИТОГО"):
+            _open(b, base)
+            assert "ТМЦ" in _zone(page, "R") and "Остатки" in _zone(page, "V"), (_zone(page, "R"), _zone(page, "V"))
+            h0, b0 = C.preview_rows(page, head_has=STOCK)
+            allure.attach("\n".join(" ¦ ".join(r) for r in [h0, *b0]), name="ТМЦ bo'yicha")
+            tmc, tmc_total = C.totals(h0, b0, STOCK)
+            if not tmc:
+                raise RuntimeError(f"Old shart: {PERIOD} da qoldiq ma'lumoti yo'q")
 
-    with step("1 - «Строки» + «Дата доставки» (⇄ «Месяц») → «Просмотр»: ТМЦ, Дата доставки, «Текущие остатки»"):
-        _open(b, base)
-        C.to_zone(page, "Дата доставки", "Строка")
-        C.field_period(page, "Дата доставки", "Месяц")
-        head, body = C.preview_rows(page, head_has=STOCK)
-        allure.attach("\n".join(" ¦ ".join(r) for r in [head, *body]), name="ТМЦ × oy")
-        by_tmc, itogo = _rows(head, body)
-        multi = {t: m for t, m in by_tmc.items() if len(m) >= 2}
-        if not multi:
-            raise RuntimeError(f"Old shart: {PERIOD} da 2+ oy harakatli ТМЦ yo'q")
-        allure.attach("\n".join(f"{t}: {m}" for t, m in multi.items()), name="2+ oyli ТМЦ")
+        with step("1 - «Строки» + «Дата доставки» (⇄ «Месяц») → «Просмотр»: ТМЦ, Дата доставки, «Текущие остатки»"):
+            _open(b, base)
+            C.to_zone(page, "Дата доставки", "Строка")
+            C.field_period(page, "Дата доставки", "Месяц")
+            head, body = C.preview_rows(page, head_has=STOCK)
+            allure.attach("\n".join(" ¦ ".join(r) for r in [head, *body]), name="ТМЦ × oy")
+            by_tmc, itogo = _rows(head, body)
+            multi = {t: m for t, m in by_tmc.items() if len(m) >= 2}
+            if not multi:
+                raise RuntimeError(f"Old shart: {PERIOD} da 2+ oy harakatli ТМЦ yo'q")
+            allure.attach("\n".join(f"{t}: {m}" for t, m in multi.items()), name="2+ oyli ТМЦ")
+    except AssertionError as e:
+        raise RuntimeError(f"UI/tayyorlash xatosi (BUG-228/230 assert'i emas): {e}") from e
 
     with step("3 - ИТОГО oylar bo'yicha jamlanmaydi: = ТМЦ bo'yicha ИТОГО, Σ qatorlar (× oylar soni) emas"):
         flat = round(sum(v for m in by_tmc.values() for v in m.values()), 2)

@@ -16,9 +16,9 @@ Jonli (s0, 26.11.2026): ДР formasida «Сумма» nomi bir xil radio bor —
 tanlangach `extra_cost+add:template_info` kutiladi (aks holda saqlash «corr_coa_id null» bilan yiqiladi).
 26.11.2026 jonli: BUG-215 takrorlanmadi — tahrir 3-qadamida ДР yuklanadi, 375 / 1 500 / 1 125 qayta taqsimlanadi,
 saqlangach qoladi. «ИТОГО» = TMC summasi + ДР (9 000; tahrirdan keyin 11 000). TC 7-qadamidagi «10 000 (7 000 + 3 000)»
-— arifmetik xato (1 + 4 + 3 dona × 1 000 = 8 000). TC 4-qadamidagi «ro'yxatda Сумма 9 000»: jonli ro'yxat
-«Сумма» (c_amount) = 6 000 / 8 000 — ro'yxat Сумма TC'dan farq qiladi (6 000 / 8 000), Cowork/Mokhir aniqlashtiradi.
-Test TC bo'yicha 9 000 / 11 000 ni kutadi (hozir 5-qadamda yiqiladi, xfail yo'q).
+— arifmetik xato (1 + 4 + 3 dona × 1 000 = 8 000).
+Ro'yxat «Сумма» (c_amount) = ДРsiz TMC summasi: 6 000 / 8 000. TC 4-qadamidagi «9 000» — TC xatosi (Mokhir qarori
+12.12.2026, COWORK-098: «TC farqi»); test saytning tasdiqlangan xatti-harakatini kutadi.
 """
 import datetime
 import re
@@ -207,13 +207,13 @@ def test_cb_5042_purchase_edit_keeps_extra_cost(auth, page: Page, server: dict, 
         assert _itogo(b) == 6_000 + DR_AMOUNT, f"4-qadam ИТОГО = {_itogo(b)} (kutilgan 9 000 = 6 000 + ДР 3 000)"
         _save(b)
 
-    with step(f"5 - Ro'yxatda «Черновик», «Сумма» 9 000; «Просмотреть» → «Дополнительные расходы»: ДР {dr_num}, 3 000"):
+    with step(f"5 - Ro'yxatda «Черновик», «Сумма» 6 000 (ДРsiz); «Просмотреть» → «Дополнительные расходы»: ДР {dr_num}, 3 000"):
         row, drs = _view_extra_costs(b, base, invoice)
         assert row.get("status_name") == "Черновик", f"закупка statusi: {row}"
         assert [(r["extra_cost_number"], _num(r["amount"])) for r in drs] == [(dr_num, DR_AMOUNT)], \
             f"saqlangan закупкада ДР: {drs} (kutilgan {dr_num}, 3 000)"
-        assert _num(row.get("c_amount")) == 6_000 + DR_AMOUNT, \
-            f"TC 4-qadam: ro'yxatda «Сумма» = {row.get('c_amount')} (kutilgan 9 000 = 6 000 + ДР 3 000): {row}"
+        assert _num(row.get("c_amount")) == 6_000, \
+            f"ro'yxatda «Сумма» = {row.get('c_amount')} (kutilgan 6 000 — TMC summasi, ДРsiz): {row}"
 
     with step("6 - «Изменить» → «Далее» → TMS-2 Кол-во 2 → 4 → «Далее»: ДР tanlangan, 375 / 1 500 / 1 125"):
         b.open_list_page(base + PURCHASE_LIST, "Создать закуп", exact=False)
@@ -242,9 +242,9 @@ def test_cb_5042_purchase_edit_keeps_extra_cost(auth, page: Page, server: dict, 
         assert _itogo(b) == 8_000 + DR_AMOUNT, f"7-qadam ИТОГО = {_itogo(b)} (kutilgan 11 000 = 8 000 + ДР 3 000)"
         _save(b)
 
-    with step(f"8 - Ro'yxatda «Сумма» 11 000; «Просмотреть» → «Дополнительные расходы»: ДР {dr_num} 3 000 qoladi"):
+    with step(f"8 - Ro'yxatda «Сумма» 8 000 (ДРsiz); «Просмотреть» → «Дополнительные расходы»: ДР {dr_num} 3 000 qoladi"):
         row, drs = _view_extra_costs(b, base, invoice)
         assert [(r["extra_cost_number"], _num(r["amount"])) for r in drs] == [(dr_num, DR_AMOUNT)], \
             f"tahrirdan keyin закупкада ДР yo'qoldi yoki o'zgardi (BUG-215): {drs}"
-        assert _num(row.get("c_amount")) == 8_000 + DR_AMOUNT, \
-            f"ro'yxatda «Сумма» = {row.get('c_amount')} (kutilgan 11 000 = 8 000 + ДР 3 000): {row}"
+        assert _num(row.get("c_amount")) == 8_000, \
+            f"ro'yxatda «Сумма» = {row.get('c_amount')} (kutilgan 8 000 — TMC summasi, ДРsiz): {row}"
