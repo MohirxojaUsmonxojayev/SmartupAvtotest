@@ -10,9 +10,10 @@ Oylik qiymatlarni hisobotdan olmasdan, 3 oy uchun qat'iy chegara: max + 2·min �
 (Σ = 3·среднее). Kun soniga bo'linsa (~92) среднее ≪ max/3 — chegara buziladi. Barcha 6 ustun (shu jumladan
 «Успешные визиты») tekshiriladi; QA ma'lumotida vizit 0 bo'lsa — ustun 0 = 0 (Cowork 22.11 kabi, 4-qadam to'liq emas).
 Jonli (s0, 27.11.2026, Август–Октябрь): АКБ min 2 > max 1 (среднее 1) — TC 3-qadam (min ≤ среднее ≤ max) buziladi;
-test yiqiladi (CODE-082 «Muammo», Cowork tasdig'i kerak), boshqa 5 ustun chegarada.
+boshqa 5 ustun chegarada. 12.12 COWORK-098: BUG-229 (min 55 > max 1) — strict xfail + `cb_bug`.
 """
 import allure
+import pytest
 from playwright.sync_api import Page, expect
 from qase.pytest import qase
 
@@ -58,6 +59,9 @@ def _load(b: BasePage, mode: str) -> dict[str, float]:
     return {k: num(vals.get(k, "")) for k in COLS}
 
 
+@pytest.mark.cb_bug
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="BUG-229 / DEV-5567: КПЭ «АКБ» — «Минимальное» > «Максимальное» (teskari)")
 @qase.id(96)  # TC-CB-5567
 @title("TC-CB-5567 (DEV-5567): КПЭ по рабочим зонам — «Среднее значение» oylar soniga bo'linadi")
 def test_cb_5567_kpi_room_avg_by_months(auth, page: Page, server: dict):
@@ -65,32 +69,40 @@ def test_cb_5567_kpi_room_avg_by_months(auth, page: Page, server: dict):
     main = page.locator("main")
     auth.switch_filial(server["default_filial"])
 
-    with step(f"1 - «КПЭ по рабочим зонам (создание)»: Месяц joriy, Рабочая зона «{D.ZONA}»"):
-        b.goto_retry(server["base_url"] + ADD)
-        b.expect_form_open("создани")
-        page.wait_for_timeout(2_000)
-        b.select("Рабочая зона", D.ZONA, exact=False)
-        page.wait_for_timeout(1_500)
+    try:
+        with step(f"1 - «КПЭ по рабочим зонам (создание)»: Месяц joriy, Рабочая зона «{D.ZONA}»"):
+            b.goto_retry(server["base_url"] + ADD)
+            b.expect_form_open("создани")
+            page.wait_for_timeout(2_000)
+            b.select("Рабочая зона", D.ZONA, exact=False)
+            page.wait_for_timeout(1_500)
 
-    with step(f"2 - «{LOAD}» ✓: davr — {MONTHS} oy (Дата начала / Дата окончания)"):
-        b.checkbox(LOAD, True)
-        dates = main.locator("smt-date-picker input")
-        expect(dates.nth(1)).not_to_have_value("", timeout=15_000)
-        period = (dates.nth(0).input_value(), dates.nth(1).input_value())
-        allure.attach(" – ".join(period), name="davr")
-        months = "Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь".split()
-        (m1, y1), (m2, y2) = (p.split() for p in period)
-        span = (int(y2) - int(y1)) * 12 + months.index(m2) - months.index(m1) + 1
-        if span != MONTHS:
-            raise RuntimeError(f"Old shart (muhit): forma standart davri {period} — {span} oy, {MONTHS} kutilgan")
+        with step(f"2 - «{LOAD}» ✓: davr — {MONTHS} oy (Дата начала / Дата окончания)"):
+            b.checkbox(LOAD, True)
+            dates = main.locator("smt-date-picker input")
+            expect(dates.nth(1)).not_to_have_value("", timeout=15_000)
+            period = (dates.nth(0).input_value(), dates.nth(1).input_value())
+            allure.attach(" – ".join(period), name="davr")
+            months = "Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь".split()
+            (m1, y1), (m2, y2) = (p.split() for p in period)
+            span = (int(y2) - int(y1)) * 12 + months.index(m2) - months.index(m1) + 1
+            if span != MONTHS:
+                raise RuntimeError(f"Old shart (muhit): forma standart davri {period} — {span} oy, {MONTHS} kutilgan")
 
-    with step("3 - «Максимальное» / «Минимальное» / «Среднее значение» → «Загрузить данные»"):
-        mn, avg, mx = _load(b, "min"), _load(b, "avg"), _load(b, "max")
-        allure.attach("\n".join(f"{COLS[k]}: min {mn[k]} / avg {avg[k]} / max {mx[k]}" for k in COLS), name="qiymatlar")
-        if not any(mx.values()):
-            raise RuntimeError(f"Old shart (muhit): {D.ZONA} da {period} davrida sotuv yo'q — tekshirib bo'lmaydi")
+        with step("3 - «Максимальное» / «Минимальное» / «Среднее значение» → «Загрузить данные»"):
+            mn, avg, mx = _load(b, "min"), _load(b, "avg"), _load(b, "max")
+            allure.attach("\n".join(f"{COLS[k]}: min {mn[k]} / avg {avg[k]} / max {mx[k]}" for k in COLS), name="qiymatlar")
+            if not any(mx.values()):
+                raise RuntimeError(f"Old shart (muhit): {D.ZONA} da {period} davrida sotuv yo'q — tekshirib bo'lmaydi")
+    except AssertionError as e:
+        raise RuntimeError(f"UI/tayyorlash xatosi (BUG-229 assert'i emas): {e}") from e
 
     with step(f"4 - Har ustun: min ≤ среднее ≤ max va max + 2·min ≤ {MONTHS}·среднее ≤ 2·max + min (oylar soniga)"):
+        # Oylar soniga bo'linish min/max tartibidan qat'i nazar tekshiriladi: BUG-229 xfail'i uni yashirmasin.
+        for k, name in COLS.items():
+            lo, hi = sorted((mn[k], mx[k]))
+            if not hi + 2 * lo - EPS <= MONTHS * avg[k] <= 2 * hi + lo + EPS:
+                pytest.fail(f"{name}: «Среднее значение» oylar soniga bo'linmagan: {lo} / {avg[k]} / {hi}")
         bad = []
         for k, name in COLS.items():
             s = MONTHS * avg[k]

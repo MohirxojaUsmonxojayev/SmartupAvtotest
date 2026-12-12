@@ -6,8 +6,8 @@ Jira: DEV-4920 (Customer Care, 03.06.2025, CLOSED) — mijozda filtr sanasi yozi
 keyin faqat butunlay o'chirib qayta yozish mumkin bo'lgan.
 TC: SmartUp_QA/Regression/Test_caselar/01_Склад/00_Qidiruv_filtr_saralash/test_cases.md (COWORK-038, 22.11):
 1–5-qadam **Pass** (Jira xatosi takrorlanmadi) — `test_cb_4920_filter_date_manual_edit` (regress);
-6-qadam **Fail** → BUG-225 (fokus maydonda turganda «Применить» tahrirlangan sanani qo'llamaydi) —
-`test_cb_4920_filter_date_apply_without_blur`, xfail(strict=True). Bug tuzatilsa XPASS → strict FAILED.
+6-qadam (22.11 da **Fail** → BUG-225: fokus maydonda turganda «Применить» tahrirlangan sanani qo'llamasdi; 12.12
+COWORK-098: tuzalgan) — `test_cb_4920_filter_date_apply_without_blur` (regress).
 Namuna ro'yxat: Склад → «Инвентаризации». Faqat o'qish. Old shart: ro'yxatda 18.11.2026 (17–19.11 oralig'i) va
 20.11.2026 dan keyingi yozuvlar (s0 25.11: 18.11 — QA-…-ST / QA-CB-1811-5887, 22.11 — QA-CB-2211-4962) — yo'q bo'lsa
 muhit xatosi (RuntimeError).
@@ -136,9 +136,6 @@ def test_cb_4920_filter_date_manual_edit(auth, page: Page, server: dict):
         assert got and all(d >= D20 for d in got), f"«От 20.11.2026» filtrida: {sorted(set(got))}"
 
 
-@pytest.mark.cb_bug
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="BUG-225 / DEV-4920: fokus sana maydonida turganda «Применить» tahrirlangan sanani qo'llamaydi")
 @qase.id(83)  # TC-CB-4920
 @title("TC-CB-4920 (DEV-4920): filtr sanasini tahrirlab darhol «Применить» — yangi sana qo'llanadi (6-qadam)")
 def test_cb_4920_filter_date_apply_without_blur(auth, page: Page, server: dict):

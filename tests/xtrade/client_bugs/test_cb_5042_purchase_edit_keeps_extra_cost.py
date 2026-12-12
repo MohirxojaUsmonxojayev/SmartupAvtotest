@@ -104,7 +104,10 @@ def _pick_dr(b: BasePage, dr_id: str) -> str:
     data = ri.value.json()["data"]
     num = next((r[3] for r in data if r[0] == dr_id), None)
     assert num, f"ДР {dr_id} 3-qadam ro'yxatida yo'q: {data[:5]}"
-    b.click_option(page.locator(".cdk-overlay-pane").last.get_by_text(num, exact=True).first)
+    # ДР ma'lumoti serverdan keladi (12.12 S0: 5.4 s) — javobsiz «Распределить» hammaga 0 qo'yadi.
+    with page.expect_response(lambda r: "purchase+add:load_extra_cost" in r.url, timeout=60_000) as li:
+        b.click_option(page.locator(".cdk-overlay-pane").last.get_by_text(num, exact=True).first)
+    assert li.value.ok, f"ДР {num} yuklanmadi: {li.value.status}"
     page.wait_for_timeout(1_500)
     return num
 

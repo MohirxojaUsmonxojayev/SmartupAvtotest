@@ -13,11 +13,12 @@ qoladi) — ИД'si «Клиенты» qidiruvi javobidan; jihoz — mavjud «We
 Срок годности, Номер договора, Цена, Установил, Дата установки.
 25.11 jonli: mijoz ИД bo'yicha aniqlanadi, lekin xatolar ro'yxatida 2-qator «Отсутствует доступ к пользователю»
 («Установил» bo'sh; test user ИД'si yozilsa ham «… 159719») — Cowork 18.11 kuzatuvi; TC kutilgan natijasi «Ошибки»
-bo'sh — test moslashtirilmadi, shu assert bilan yiqiladi (CODE-079 «Muammo», bug qarori — Mokhir/Cowork).
+bo'sh — test moslashtirilmadi. 12.12 COWORK-098: mavjud BUG-064 — strict xfail + `cb_bug`.
 Yozuv: hujjat «Номер» = `<cb_prefix>5888-<HHMMSS>` (saqlanadi, проведено QILINMAYDI — qoldiq o'zgarmaydi).
 """
 import allure
 import openpyxl
+import pytest
 from playwright.sync_api import Page, expect
 from qase.pytest import qase
 
@@ -52,6 +53,9 @@ def _rows(scope) -> list[str]:
     return [t.replace("\n", " | ") for t in scope.locator(".smt-data-row").all_inner_texts()]
 
 
+@pytest.mark.cb_bug
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="BUG-064 / DEV-5888: importda «Установил» bo'sh → «Отсутствует доступ к пользователю»")
 @qase.id(175)  # TC-CB-5888
 @title("TC-CB-5888 (DEV-5888): jihoz boshlang'ich qoldig'i importi — kodi bo'sh mijoz «по ИД» aniqlanadi")
 def test_cb_5888_equipment_import_by_client_id(auth, page: Page, server: dict, cb_prefix: str, tmp_path):
@@ -60,35 +64,40 @@ def test_cb_5888_equipment_import_by_client_id(auth, page: Page, server: dict, c
     client = qa_client_name(cb_prefix, "5888")
     auth.switch_filial(server["default_filial"])
 
-    with step(f"0 - Old shart: kodi bo'sh QA mijoz «{client}» (yo'q bo'lsa yaratiladi) va uning ИД'si"):
-        ensure_client(b, server["base_url"], client)
-        cid = client_id(b, server["base_url"], client)
-        allure.attach(cid, name="mijoz ИД")
-        xlsx = _file(tmp_path / f"{number}.xlsx", cid, number)
+    try:
+        with step(f"0 - Old shart: kodi bo'sh QA mijoz «{client}» (yo'q bo'lsa yaratiladi) va uning ИД'si"):
+            ensure_client(b, server["base_url"], client)
+            cid = client_id(b, server["base_url"], client)
+            allure.attach(cid, name="mijoz ИД")
+            xlsx = _file(tmp_path / f"{number}.xlsx", cid, number)
 
-    with step(f"1 - «Ввод начальных остатков оборудования клиента» → «Создать»: «Номер» {number} → «Импорт ТМЦ»"):
-        b.open_list_page(server["base_url"] + LIST_PATH)
-        page.locator("main button", has_text="Создать").first.click()
-        expect(page.locator("main").first).to_contain_text("(создание)", timeout=30_000)
-        page.get_by_role("button", name="Импорт ТМЦ", exact=True).first.wait_for(timeout=30_000)
-        page.wait_for_timeout(1_500)
-        b.input(label="Номер", value=number, expect_value=number)
-        page.get_by_role("button", name="Импорт ТМЦ", exact=True).first.click()
-        drawer = page.locator("main").filter(has_text="Загрузить файл").last
-        expect(drawer).to_be_visible(timeout=15_000)
+        with step(f"1 - «Ввод начальных остатков оборудования клиента» → «Создать»: «Номер» {number} → «Импорт ТМЦ»"):
+            b.open_list_page(server["base_url"] + LIST_PATH)
+            page.locator("main button", has_text="Создать").first.click()
+            expect(page.locator("main").first).to_contain_text("(создание)", timeout=30_000)
+            page.get_by_role("button", name="Импорт ТМЦ", exact=True).first.wait_for(timeout=30_000)
+            page.wait_for_timeout(1_500)
+            b.input(label="Номер", value=number, expect_value=number)
+            page.get_by_role("button", name="Импорт ТМЦ", exact=True).first.click()
+            drawer = page.locator("main").filter(has_text="Загрузить файл").last
+            expect(drawer).to_be_visible(timeout=15_000)
 
-    with step("2 - Fayl (mijoz ИД, kod bo'sh) → «Загрузить файл» → «Да» → «Ошибки» bo'sh, mijoz aniqlangan"):
-        drawer.locator("input[type=file]").first.set_input_files(xlsx)
-        expect(drawer).to_contain_text(xlsx.rsplit("/", 1)[-1], timeout=15_000)
-        drawer.locator("button", has_text="Загрузить файл").first.click()
-        b.confirm("Да")                         # «Загрузить выбранный файл?»
-        expect(drawer.locator(".smt-data-row").filter(has_text=number).first).to_be_visible(timeout=30_000)
-        page.wait_for_timeout(2_000)
-        text = drawer.inner_text()
-        rows = _rows(drawer)
-        allure.attach(text, name="import paneli")
-        errors = text.split("Ошибка", 1)[-1]
-        assert any(client in r and number in r for r in rows), f"mijoz «{client}» ИД bo'yicha aniqlanmadi: {rows}"
+        with step("2 - Fayl (mijoz ИД, kod bo'sh) → «Загрузить файл» → «Да» → «Ошибки» bo'sh, mijoz aniqlangan"):
+            drawer.locator("input[type=file]").first.set_input_files(xlsx)
+            expect(drawer).to_contain_text(xlsx.rsplit("/", 1)[-1], timeout=15_000)
+            drawer.locator("button", has_text="Загрузить файл").first.click()
+            b.confirm("Да")                         # «Загрузить выбранный файл?»
+            expect(drawer.locator(".smt-data-row").filter(has_text=number).first).to_be_visible(timeout=30_000)
+            page.wait_for_timeout(2_000)
+            text = drawer.inner_text()
+            rows = _rows(drawer)
+            allure.attach(text, name="import paneli")
+            errors = text.split("Ошибка", 1)[-1]
+            assert any(client in r and number in r for r in rows), f"mijoz «{client}» ИД bo'yicha aniqlanmadi: {rows}"
+    except AssertionError as e:
+        raise RuntimeError(f"UI/tayyorlash xatosi (BUG-064 assert'i emas): {e}") from e
+
+    with step("2a - «Ошибки» ro'yxati bo'sh"):
         assert "Нет результатов" in errors, f"import xatolar ro'yxati bo'sh emas: {errors.strip()[:500]!r}"
 
     with step("3 - panel «Сохранить» → qator hujjatga tushadi → hujjat «Сохранить» → ro'yxatda (проведено emas)"):

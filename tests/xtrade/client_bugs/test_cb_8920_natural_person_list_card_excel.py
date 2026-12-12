@@ -74,7 +74,12 @@ def test_cb_8920_natural_person_list_card_excel(auth, page: Page, server: dict, 
         click_row_button(b, D.CLIENT_A, "Просмотр", exact=True)
         b.expect_form_open()
         main = page.locator("main")
-        expect(main).to_contain_text(D.CLIENT_A_FULL, timeout=30_000)
+        # Karta qiymatlari faqat input'larda (main matnida yo'q).
+        last, first, middle = D.CLIENT_A_FULL.split()[0], D.CLIENT_A_FULL.split()[1], D.CLIENT_A_FULL.split()[2]
+        for field, value in (("viewName", D.CLIENT_A_FULL), ("viewLastName", last), ("viewFirstName", first),
+                             ("viewMiddleName", middle)):
+            expect(main.locator(f"input[name={field}]")).to_have_value(value, timeout=30_000)
+        expect(main.locator("input[name=viewPersonId]")).not_to_have_value("")
         page.wait_for_timeout(1_500)
         txt = main.inner_text()
         missing = [t for t in CARD_TABS if t not in txt]
