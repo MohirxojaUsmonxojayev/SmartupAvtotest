@@ -1,0 +1,1 @@
+[склад] «Температурный режим» varianti (ma'lumotnoma bo'sh) — o'tkazildi (AssertionError: Locator expected to be visible)
