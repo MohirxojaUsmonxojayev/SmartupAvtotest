@@ -13,6 +13,7 @@ Namuna ro'yxat: Склад → «Инвентаризации». Faqat o'qish. O
 muhit xatosi (RuntimeError).
 """
 import datetime as dt
+import re
 
 import allure
 import pytest
@@ -38,11 +39,43 @@ def _dates(page: Page) -> list[dt.date]:
             .all_text_contents() if t.strip()]
 
 
+def _page_button(page: Page, number: int):
+    return page.locator("main smt-pagination button[data-testid=smt-pagination-page]").filter(
+        has_text=re.compile(rf"^\s*{number}\s*$"))
+
+
+def _go_to_page(page: Page, number: int) -> None:
+    button = _page_button(page, number)
+    if button.get_attribute("aria-current") == "page":
+        return
+    with page.expect_response(lambda r: r.url.split("?")[0].endswith(":table") and r.request.method == "POST",
+                              timeout=30_000):
+        button.click()
+    expect(button).to_have_attribute("aria-current", "page")
+    page.wait_for_timeout(1_500)
+
+
 def _open_list(b: BasePage, base_url: str) -> list[dt.date]:
+    """Old shart uchun sanalar — filtrsiz, hamma sahifadan (CODE-123: eski yozuvlar 2-sahifaga surilgan). Filtr
+    ishlatilmaydi: u testlanayotgan joy (DEV-4920). Ro'yxat sahifani sessiya ichida eslab qoladi — oxirida 1-sahifaga
+    qaytiladi, keyingi qadamlar avvalgidek holatdan boshlanadi."""
+    page = b.page
     b.open_list_page(base_url + LIST_PATH)
-    b.page.locator("main smt-data-table .smt-data-row").first.wait_for(timeout=30_000)
-    b.page.wait_for_timeout(1_500)
-    return _dates(b.page)
+    page.locator("main smt-data-table .smt-data-row").first.wait_for(timeout=30_000)
+    page.wait_for_timeout(1_500)
+    dates = _dates(page)
+    number = 2
+    while not _enough(dates) and _page_button(page, number).count():
+        _go_to_page(page, number)
+        dates += _dates(page)
+        number += 1
+    if number > 2:
+        _go_to_page(page, 1)
+    return dates
+
+
+def _enough(dates: list[dt.date]) -> bool:
+    return any(D17 <= d < D20 for d in dates) and any(d > D20 for d in dates)
 
 
 def _panel(page: Page):
@@ -70,7 +103,7 @@ def _select_day(inp) -> None:
 
 
 def _precondition(dates: list[dt.date]) -> None:
-    if not any(D17 <= d < D20 for d in dates) or not any(d > D20 for d in dates):
+    if not _enough(dates):
         raise RuntimeError(f"Old shart: «Инвентаризации» da 17–19.11.2026 va 20.11.2026 dan keyingi yozuvlar yo'q: "
                            f"{sorted(set(dates))}")
 
