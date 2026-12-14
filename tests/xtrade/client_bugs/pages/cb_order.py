@@ -14,6 +14,7 @@ import time
 
 from playwright.sync_api import Page, expect
 
+from tests.xtrade.client_bugs.pages.cb_select import TIMEOUT, CbSaleOrderPage, open_and_search, option_row, watch
 from tests.xtrade.e2e_xarid_sotuv.pages._grid import click_row_button
 from tests.xtrade.e2e_xarid_sotuv.pages.sale_order_page import SaleOrderPage
 from utils.base_page import BasePage
@@ -36,17 +37,19 @@ def num(s: str) -> float:
 
 def require_option(b: BasePage, label: str, text: str, profile: str) -> None:
     """Select'da `text` varianti borligini tekshiradi; yo'q bo'lsa RuntimeError (muhit: profil user'iga zona/ombor
-    biriktirilmagan — S3 22.11.2026 holati). Test assert'i emas: bug emas, muhit."""
+    biriktirilmagan — S3 22.11.2026 holati). Test assert'i emas: bug emas, muhit.
+    CODE-119: «yo'q» xulosasi faqat qidiruv javobi kelgach (javob kelmasa — alohida «javob bermadi» xatosi)."""
     page = b.page
-    b._open_select(label)
-    pane = page.locator(".cdk-overlay-pane").last
-    b.filter_dropdown(b.control(label), text, wait_ms=1_800)
-    found = pane.get_by_text(text, exact=False).count() > 0
+    pane = open_and_search(b, label, text)
+    try:
+        expect(option_row(pane, text, exact=False)).to_be_visible(timeout=TIMEOUT)
+    except AssertionError as e:
+        shown = [t.strip().replace("\n", " ") for t in pane.locator("li").all_inner_texts()][:10]
+        raise RuntimeError(f"Muhit: profil {profile} — «{label}» qidiruv javobi keldi, ro'yxatda «{text}» yo'q "
+                           f"(user Штат'iga zona/ombor biriktirilmagan bo'lishi mumkin); ro'yxatda: {shown}") from e
     page.keyboard.press("Escape")
     page.wait_for_timeout(300)
-    if not found:
-        raise RuntimeError(f"Muhit: profil {profile} — «{label}» ro'yxatida «{text}» yo'q (user Штат'iga "
-                           f"zona/ombor biriktirilmagan; MOKHIR/COWORK: shard muhitini to'ldirish)")
+    watch(page).settle()
 
 
 class CbOrder:
@@ -54,7 +57,7 @@ class CbOrder:
         self.page = page
         self.base_url = base_url
         self.b = BasePage(page)
-        self.so = SaleOrderPage(page, base_url)
+        self.so = CbSaleOrderPage(page, base_url)
 
     # ---- ochish ----------------------------------------------------------------------------------------------------
     def open_create(self):

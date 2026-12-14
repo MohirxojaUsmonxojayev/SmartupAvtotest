@@ -18,6 +18,7 @@ from playwright.sync_api import Page, expect
 from tests.xtrade.e2e_xarid_sotuv.pages._grid import click_row_button
 from config.shards import active_profile
 from tests.xtrade.client_bugs.pages.cb_order import require_option
+from tests.xtrade.client_bugs.pages.cb_select import pick, watch
 from utils.base_page import BasePage
 
 LIST_PATH = "/a2/anor/mcg/action_list"
@@ -30,6 +31,7 @@ class CbAction:
         self.page = page
         self.base_url = base_url
         self.b = BasePage(page)
+        watch(page)
 
     # ---- «Главное» -------------------------------------------------------------------------------------------------
     def open_create(self):
@@ -47,7 +49,7 @@ class CbAction:
         self.page.wait_for_timeout(800)
         # «Бонусный склад» varianti zona tanlangach chiqadi; S3 (22.11) — bo'sh: muhit xatosi
         require_option(self.b, "Бонусный склад", sklad, active_profile())
-        self.b.select("Бонусный склад", sklad, search=sklad)
+        pick(self.b, "Бонусный склад", sklad, exact=True)
         self.page.wait_for_timeout(800)
         self.b.pick_select("Обязательная", "Да" if mandatory else "Нет")
         assert self.b.select_value("Тип акции").startswith("Кол-во"), self.b.select_value("Тип акции")

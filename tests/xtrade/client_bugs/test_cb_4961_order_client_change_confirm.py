@@ -13,6 +13,7 @@ from qase.pytest import qase
 from config.shards import active_profile
 from tests.xtrade.client_bugs import data as D
 from tests.xtrade.client_bugs.pages.cb_order import CbOrder, require_option
+from tests.xtrade.client_bugs.pages.cb_select import click_row
 from utils.step import step, title
 
 pytestmark = [allure.epic("Xtrade"), allure.feature("client_bugs"), allure.story("Заказы")]
@@ -28,11 +29,7 @@ def _choose_client(o: CbOrder, name: str):
     """«Назад» → 1-qadam → «Клиент» da `name` tanlanadi (tasdiq oynasi ochiq qoladi)."""
     o.page.get_by_role("button", name="Назад", exact=True).first.click()
     expect(o.b.control("Клиент")).to_be_visible(timeout=15_000)
-    o.page.wait_for_timeout(1_000)
-    o.b._open_select("Клиент")
-    o.page.wait_for_timeout(800)
-    o.b.filter_dropdown(o.b.control("Клиент"), name, wait_ms=1_800)
-    o.b.click_option(o.page.locator(".cdk-overlay-pane").last.get_by_text(name).first)
+    click_row(o.b, "Клиент", name)
 
 
 def _answer(o: CbOrder, button: str):
