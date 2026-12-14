@@ -15,7 +15,7 @@ from qase.pytest import qase
 
 from tests.xtrade.client_bugs import data as D
 from tests.xtrade.client_bugs._action_flow import ttn as make_ttn
-from tests.xtrade.client_bugs._return_flow import archived_order, stock_in, stock_out
+from tests.xtrade.client_bugs._return_flow import archived_order, by_cost, stock_in, stock_out
 from tests.xtrade.client_bugs.pages.cb_order import CbOrder, num
 from tests.xtrade.client_bugs.pages.cb_return import CbReturn
 from utils.step import step, title
@@ -42,7 +42,7 @@ def test_cb_9687_return_cost_not_inflated(auth, page: Page, server: dict, cb_pre
         out = stock_out(o.archive_transactions(deal, D.CLIENT_A))
         allure.attach(str(out), name="sotuv: ombor chiqimi")
         assert out["qty"] == QTY and out["amount"] > 0, out
-        unit = out["amount"] / QTY
+        costs = by_cost(out["lots"])          # [(T, dona)] — partiya bitta bo'lsa bitta juft
 
     with step(f"4-5 - Возвраты → «Создать»: «ИД заказа», bugungi «Дата отгрузки», WH-Yashnobod → ТМЦ: "
               f"Кол-во {QTY}/{QTY}, Цена возврата = T, Скидка = 10 000 − T, Сумма к оплате {TOTAL}"):
@@ -50,13 +50,20 @@ def test_cb_9687_return_cost_not_inflated(auth, page: Page, server: dict, cb_pre
         rt.main_info(deal, D.SKLAD)
         assert rt.value("Клиент").startswith(D.CLIENT_A), rt.value("Клиент")
         rt.next()
-        r = rt.row(D.TMS1)
-        allure.attach(str(r), name="ТМЦ qatori")
-        assert num(r["order_quantity"]) == QTY and num(r["quantity"]) == QTY, r
-        assert abs(num(r["price"]) - unit) < 0.01, f"«Цена возврата» {r['price']} ≠ tannarx {unit}"
-        assert num(r["choose_price"]) == D.TMS1_PRICE_SUM, r
-        assert abs(num(r["margin"]) - (D.TMS1_PRICE_SUM - unit)) < 0.01, r
-        assert num(r["amount_with_margin"]) == TOTAL, r
+        rows = [r for r in rt.rows() if r.get("product_name", "").startswith(f"{D.TMS1} /")]
+        allure.attach("\n".join(map(str, rows)), name="ТМЦ qatorlari")   # har partiya — alohida qator (CODE-126)
+        assert rows, rt.rows()
+        for r in rows:
+            price = num(r["price"])
+            assert num(r["order_quantity"]) == num(r["quantity"]), r
+            assert num(r["choose_price"]) == D.TMS1_PRICE_SUM, r
+            assert abs(num(r["margin"]) - (D.TMS1_PRICE_SUM - price)) < 0.01, r
+            assert num(r["amount_with_margin"]) == num(r["quantity"]) * D.TMS1_PRICE_SUM, r
+        got = by_cost([(num(r["quantity"]), num(r["quantity"]) * num(r["price"])) for r in rows])
+        assert len(got) == len(costs) and all(abs(g[0] - c[0]) < 0.01 and g[1] == c[1] for g, c in zip(got, costs)), \
+            f"«Цена возврата» (tannarx, dona) {got} ≠ sotuvdagi {costs}"
+        assert sum(num(r["quantity"]) for r in rows) == QTY, rows
+        assert sum(num(r["amount_with_margin"]) for r in rows) == TOTAL, rows
 
     with step(f"6-7 - Тип оплаты Наличные, Причина «Обмен» → «Завершение»: Сумма возврата {TOTAL} → «Архив» → «Сохранить»"):
         rt.next()

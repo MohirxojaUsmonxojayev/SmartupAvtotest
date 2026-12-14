@@ -25,15 +25,30 @@ def archived_order(o: CbOrder, ttn: str, *, qty: int, price_type: str = D.PRICE_
     return arch
 
 
+def by_cost(lots: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """[(dona, summa)] → [(dona tannarxi, dona)], tannarx bo'yicha; bir xil tannarxli partiyalar birlashtiriladi."""
+    merged: dict[float, float] = {}
+    for qty, amount in lots:
+        cost = round(amount / qty, 2)
+        merged[cost] = merged.get(cost, 0) + qty
+    return sorted(merged.items())
+
+
+def _stock(entries: list[dict], debit: str, credit: str, where: str) -> dict:
+    """Ombor проводкаlari partiya (lot) bo'yicha yoziladi: bitta tovar bir nechta partiyadan chiqsa, har biriga
+    alohida yozuv (CODE-126, jonli 14.12: 3 × 8 000 + 2 × 5 530). Shuning uchun yozuvlar soni tekshirilmaydi —
+    qty va amount jamlanadi; partiyama-partiya solishtirish uchun `lots`."""
+    rows = [e for e in entries if e["debit"] == debit and e["credit"] == credit]
+    assert rows, f"{where} проводкаlarida Дт {debit} / Кт {credit} yozuvi yo'q: {entries}"
+    return {"qty": sum(e["qty"] for e in rows), "amount": sum(e["amount"] for e in rows),
+            "lots": [(e["qty"], e["amount"]) for e in rows]}
+
+
 def stock_out(entries: list[dict]) -> dict:
     """Sotuvdagi ombor chiqimi: Дт 9120 / Кт 2910 (tannarx)."""
-    rows = [e for e in entries if e["debit"] == "9120" and e["credit"] == "2910"]
-    assert len(rows) == 1, f"zakaz проводкаlarida Дт 9120 / Кт 2910 yozuvi 1 ta emas: {entries}"
-    return rows[0]
+    return _stock(entries, "9120", "2910", "zakaz")
 
 
 def stock_in(entries: list[dict]) -> dict:
     """Vozvratdagi ombor kirimi: Дт 2910 / Кт 9120."""
-    rows = [e for e in entries if e["debit"] == "2910" and e["credit"] == "9120"]
-    assert len(rows) == 1, f"vozvrat проводкаlarida Дт 2910 / Кт 9120 yozuvi 1 ta emas: {entries}"
-    return rows[0]
+    return _stock(entries, "2910", "9120", "vozvrat")
