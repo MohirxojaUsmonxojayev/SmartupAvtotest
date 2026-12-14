@@ -45,6 +45,11 @@ _AUTH_ERROR_RE = re.compile(
 )
 
 
+# CODE-120: xato matni FAQAT login xato blokida qidiriladi. Sahifa bezagida ham «заблокирован: превышен лимит» bor
+# (`app-auth-stage`) — butun sahifadan qidirish uni server xatosi deb o'qib, run'ni to'xtatgan (14.12, 6038).
+_AUTH_ERROR_BOX = "app-auth-alert, .auth-alert"
+_LOG_IN_PATH = "/b/biruni/s$log_in"
+
 # CODE-066: vaqtinchalik paroldagi user — server har sahifani «Пароль (изменение)» ga yo'naltiradi (CODE-063, s1b).
 _PASSWORD_CHANGE_PATH = "/md/change_password"
 
@@ -54,6 +59,37 @@ _LOGIN_FORM_TIMEOUT = 30_000
 
 class LoginBlocked(AssertionError):
     """Login o'tmadi va qayta urinish foydasiz (vaqtinchalik parol, noto'g'ri parol) — root conftest run'ni to'xtatadi."""
+
+
+class LoginServerError(RuntimeError):
+    """Login so'rovi HTTP 5xx qaytardi — muhit xatosi. LoginBlocked EMAS (user/parol aybdor emas) va test
+    assert'i emas (cb_bug xfail uni yashirmasin)."""
+
+
+def _watch_log_in(page: Page) -> None:
+    """Oxirgi `s$log_in` javobi 5xx bo'lsa eslab qoladi; har login urinishida tozalanadi."""
+    page._qa_log_in_error = None
+    if getattr(page, "_qa_log_in_watched", False):
+        return
+    page._qa_log_in_watched = True
+
+    def on_response(response):
+        if _LOG_IN_PATH in response.url:
+            page._qa_log_in_error = response if response.status >= 500 else None
+
+    page.on("response", on_response)
+
+
+def _raise_if_log_in_failed(page: Page) -> None:
+    response = getattr(page, "_qa_log_in_error", None)
+    if response is None:
+        return
+    try:
+        body = response.text().strip()[:200]
+    except PlaywrightError as e:
+        body = f"(javob matni o'qilmadi: {e})"
+    raise LoginServerError(f"Server login so'roviga HTTP {response.status} qaytardi: "
+                           f"{response.request.method} {response.url} — {body}")
 
 
 def _password_change_required(page: Page) -> bool:
@@ -78,14 +114,16 @@ def _ui(server: dict) -> str:
 
 
 def _login_error_text(page: Page) -> str | None:
-    """Login sahifasida ko'rinadigan xato matnini qaytaradi (bo'lmasa None)."""
+    """Login xato blokida ko'rinadigan xato matnini qaytaradi (bo'lmasa None).
+    Regex Python'da tekshiriladi: Playwright'ga berilsa JS'da yuradi, u yerda `\\w` kirillga mos kelmaydi
+    («Неверный пароль» ushlanmasdi)."""
     try:
-        loc = page.get_by_text(_AUTH_ERROR_RE)
-        for i in range(min(loc.count(), 5)):
-            el = loc.nth(i)
+        boxes = page.locator(_AUTH_ERROR_BOX)
+        for i in range(min(boxes.count(), 5)):
+            el = boxes.nth(i)
             if el.is_visible():
                 txt = (el.inner_text() or "").strip()
-                if txt:
+                if _AUTH_ERROR_RE.search(txt):
                     return txt
     except PlaywrightError as e:
         # sahifa navigatsiyada (element ajralib ketdi) — xato matni o'qilmadi, chaqiruvchi boshqa signal bilan tekshiradi
@@ -124,6 +162,7 @@ def login(page: Page, server: dict, email: str | None = None, password: str | No
             raise RuntimeError(f"login sahifasi yuklanmadi (muhit): input#login 2×{_LOGIN_FORM_TIMEOUT // 1000} s "
                                f"da chiqmadi, URL: {page.url}") from e
     lp.fill_form(email, password)
+    _watch_log_in(page)
     lp.submit()
     page._qa_login = email          # CODE-066: xato xabarida qaysi user ekanini ko'rsatish uchun (parol saqlanmaydi)
     return email, password
@@ -171,6 +210,7 @@ def dashboard_opened(page: Page, server: dict) -> None:
         deadline = time.time() + 60
         while time.time() < deadline:
             url = page.url
+            _raise_if_log_in_failed(page)
             _raise_if_password_change(page)
             if "auth/login" not in url and "concurrent_session" not in url:
                 break  # muvaffaqiyatli o'tdik
