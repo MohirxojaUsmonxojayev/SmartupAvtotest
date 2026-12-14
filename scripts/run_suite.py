@@ -46,6 +46,7 @@ def _git(cwd: str, *args: str) -> str:
 
 MAIN = os.path.dirname(_git(HERE, "rev-parse", "--path-format=absolute", "--git-common-dir"))
 sys.path.insert(0, MAIN)
+import zaxira  # noqa: E402  (scripts/ — sys.path[0])
 from config.shards import (DEFAULT_PROFILE, SHARDS, ShardConfigError, shard, shard_credentials,  # noqa: E402
                            worker_profile)
 
@@ -519,6 +520,11 @@ def main() -> int:
         }
         s["telegram"] = notify(s, env)
         write_summary(run_dir, s)
+        try:    # CODE-121: kichik natija fayllari test-results/ dan tashqariga (zaxira.py)
+            copied = zaxira.backup_run(run_dir) + zaxira.backup_api()
+            log(f"zaxira: {len(copied)} fayl → {zaxira.DEST}")
+        except OSError as e:    # zaxira xatosi run natijasini o'zgartirmaydi, lekin yashirilmaydi
+            log(f"DIQQAT: zaxira olinmadi: {e}")
         c = counts
         log(f"tugadi ({s['duration']}): {c['passed']} passed / {c['failed']} failed / {c['xfailed']} xfailed / "
             f"{c['xpassed']} xpassed / {c['skipped']} skipped / {c['error']} error; telegram: {s['telegram']}")

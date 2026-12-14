@@ -1,5 +1,9 @@
 # Testing And Debug
 
+## test-results Himoyasi (CODE-121)
+Tags: debug, noconftest, output
+- `--noconftest` ishlatishdan oldin `--output` himoyasini tekshir; `test-results/` ga tegadigan buyruqni faqat `/tmp` nusxasida sina.
+
 ## Qidiruv Kalitlari
 
 Tags: debug, data-store, setup, screenshot, dependency, smoke, regression
