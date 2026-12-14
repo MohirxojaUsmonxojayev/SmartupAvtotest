@@ -74,6 +74,21 @@ def _open_list(b: BasePage, base_url: str) -> list[dt.date]:
     return dates
 
 
+def _all_dates(page: Page) -> list[dt.date]:
+    """Joriy (filtrlangan) ro'yxatning hamma sahifasidagi sanalar (CODE-124); oxirida 1-sahifaga qaytadi."""
+    if not _page_button(page, 2).count():
+        return _dates(page)
+    _go_to_page(page, 1)
+    dates = _dates(page)
+    number = 2
+    while _page_button(page, number).count():
+        _go_to_page(page, number)
+        dates += _dates(page)
+        number += 1
+    _go_to_page(page, 1)
+    return dates
+
+
 def _enough(dates: list[dt.date]) -> bool:
     return any(D17 <= d < D20 for d in dates) and any(d > D20 for d in dates)
 
@@ -92,7 +107,7 @@ def _apply(page: Page, panel) -> list[dt.date]:
                               timeout=30_000):
         panel.get_by_role("button", name="Применить", exact=True).click()
     page.wait_for_timeout(2_000)
-    return _dates(page)
+    return _all_dates(page)
 
 
 def _select_day(inp) -> None:
