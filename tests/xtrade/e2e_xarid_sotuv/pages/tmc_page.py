@@ -7,7 +7,7 @@ Jonli tasdiqlangan struktura (mohir@xan, 2026-10-30):
     Альтернативное название, Производители (select), Наборы ТМЦ* (multi-select),
     Типы ТМЦ (chip: Товар/Продукция/Сырье/...), Тип кейса 1/2 (select) + Кол-во в кейсе 1/2,
     Штрих-коды, Код, Порядковый номер, IKPU, Артикул код, ТН ВЭД, Вес нетто/брутто, Литр.
-  Tablar: Вес, Характеристики, Штрих-коды (Добавить+grid), Файлы (Добавить+grid),
+  Tablar: ВГХ, Характеристики, Штрих-коды (Добавить+grid), Файлы (Добавить+grid),
     Ед. изм. маркированных товаров, GTIN.
 """
 import os
@@ -160,7 +160,7 @@ class TmcPage:
 
     def open_tabs_smoke(self):
         """Har tabni ochib ko'rish (xatosiz ochilishini tekshirish)."""
-        for t in ["Вес", "Характеристики", "Штрих-коды", "Файлы",
+        for t in ["ВГХ", "Характеристики", "Штрих-коды", "Файлы",
                   "Ед. изм. маркированных товаров", "GTIN"]:
             self.b.open_tab(t)
             self.page.wait_for_timeout(300)
