@@ -1,0 +1,5 @@
+month = Декабрь 2026
+kpi_name = QA-KZ-15121540-KPIE2E
+kpi_plan_id = 3981
+bonus_name = QA-KZ-15121540-BonusE2E
+bonus_setting_id = 3221

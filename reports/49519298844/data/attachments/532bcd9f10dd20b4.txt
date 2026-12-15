@@ -1,0 +1,20 @@
+status: 200
+vaqt: 0.22s
+
+{
+  "successes": [
+    {
+      "code": "QA-KZ-15121540-Xodimok_009J"
+    }
+  ],
+  "errors": [
+  ],
+  "limits": {
+    "has_limit": "N",
+    "limit_quant": "",
+    "object_count": "",
+    "day_range_limit": "",
+    "request_quant": "",
+    "left_limit_quant": ""
+  }
+}

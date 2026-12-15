@@ -1,0 +1,27 @@
+{
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mr/natural_person$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "196",
+    "Authorization": "***"
+  },
+  "body": {
+    "natural_person": [
+      {
+        "first_name": "QA-KZ-15121540-Xodimok_007C",
+        "code": "QA-KZ-15121540-Xodimok_007C",
+        "state": "A",
+        "gender": "M",
+        "is_budgetarian": "N",
+        "is_client": "N",
+        "is_supplier": "N"
+      }
+    ]
+  }
+}

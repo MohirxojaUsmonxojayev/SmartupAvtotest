@@ -1,0 +1,4 @@
+Jurnallar: ['#t:mpr_books: № QA-KZ-15121540-HisobBOK8 от 15.12.2026']
+Дт 9420 QA_T18_Otdel / Кт 6710 QA-KZ-15121540-Xodimok_008: 30,000 (15.12.2026 15:48:13)
+Дт 6710 QA-KZ-15121540-Xodimok_008 / Кт 6410 QA-KZ-15121540-Xodimok_008: 3,600 (15.12.2026 15:48:13)
+(hisob raqamlari faqat ma'lumot — assert yo'q)

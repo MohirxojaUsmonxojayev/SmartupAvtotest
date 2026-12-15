@@ -1,0 +1,3 @@
+xodimlar N=1033, N+1=1033; o'z xodimi QA-KZ-15121540-Xodimep_004: (26400.0, 26400.0)
+farqlar: {}
+ИТОГО: {}
