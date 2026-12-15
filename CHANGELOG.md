@@ -1,5 +1,7 @@
 # CHANGELOG
 
+- Actions: versions.yml — qo`lda ishga tushiriladi, v0.1 → v0.2 → v0.3 tag`lari ketma-ket yuradi.
+
 ## v0.2 — Кадры и зарплата (kz_server)
 Asos: v0.1 + `tests/xtrade/kadry_zarplata/` (commit'lar 5fc843c, 23a469b, 9bffc7d).
 - **95 test** (`pytest tests/xtrade/kadry_zarplata -m "not known_bug and not cash_blocked"`): smoke, e2e/bonus 01–07, e2e/oylik 01–02, `bugs/` dan 4 ta tuzatilgan bug fayli (004, 006-hisob, 010, 023), unit testlar.
