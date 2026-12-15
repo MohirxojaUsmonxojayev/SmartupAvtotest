@@ -1,0 +1,20 @@
+status: 200
+vaqt: 0.19s
+
+{
+  "successes": [
+    {
+      "code": "QA-KZ-15121142-Xodimok_007C"
+    }
+  ],
+  "errors": [
+  ],
+  "limits": {
+    "has_limit": "N",
+    "limit_quant": "",
+    "object_count": "",
+    "day_range_limit": "",
+    "request_quant": "",
+    "left_limit_quant": ""
+  }
+}

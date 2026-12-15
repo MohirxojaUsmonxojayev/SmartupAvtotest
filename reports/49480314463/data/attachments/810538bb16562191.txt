@@ -1,0 +1,3 @@
+xodim = QA-KZ-15121142-XodimE2EO
+oklad_book_id = 5227
+oklad_ndfl = 3600.0

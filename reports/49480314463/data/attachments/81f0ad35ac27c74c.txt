@@ -1,0 +1,20 @@
+status: 200
+vaqt: 0.23s
+
+{
+  "successes": [
+    {
+      "code": "QA-KZ-15121142-Xodim010S"
+    }
+  ],
+  "errors": [
+  ],
+  "limits": {
+    "has_limit": "N",
+    "limit_quant": "",
+    "object_count": "",
+    "day_range_limit": "",
+    "request_quant": "",
+    "left_limit_quant": ""
+  }
+}

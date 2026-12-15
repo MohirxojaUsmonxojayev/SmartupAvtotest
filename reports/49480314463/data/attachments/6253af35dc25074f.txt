@@ -1,0 +1,3 @@
+month = Декабрь 2026
+kpi_name = QA-KZ-15121142-KPIE2E
+kpi_plan_id = 3961

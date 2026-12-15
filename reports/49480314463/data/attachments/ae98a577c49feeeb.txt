@@ -1,0 +1,2 @@
+Проведено=Нет (assert yo'q)
+qatorlar=[('QA-KZ-AT-Xodim', 2000.0)]
