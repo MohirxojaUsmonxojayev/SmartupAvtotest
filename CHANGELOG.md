@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## GitHub'da faqat toza testlar (15.12.2026)
+- 2 login + 17 E2E + 95 Кадры + 58 client_bugs (+4 oflayn) = 176; muammoli testlar lokal arxivda (`lokal-arxiv`).
+- Olib tashlandi: 10 ta `cb_bug` (client_bugs), 5 ta `cash_blocked` (kz_smoke_pay 007/009/011/012/013).
+
 - Actions: versions.yml — qo`lda ishga tushiriladi, v0.1 → v0.2 → v0.3 tag`lari ketma-ket yuradi.
 
 ## v0.2 — Кадры и зарплата (kz_server)

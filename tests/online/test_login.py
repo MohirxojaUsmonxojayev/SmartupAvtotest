@@ -4,7 +4,7 @@ SMARTUP ONLINE — login testi.
 Server: yangi Angular UI (/a2) — https://smartup.online/a2/auth/login
 
 Ssenariy (spetsifikatsiya bo'yicha):
-    1. Login page'da login qilish (default: alibe@test / 111111)
+    1. Login page'da login qilish (test akkaunt: CI secrets / .env)
     2. Active-session sahifasini tekshirish — ochilgan bo'lsa BITTA sessiyani kill qilish
     3. Dashboard ochilganini tekshirish
     4. Filial tanlash (default: "Manual Test company") — yoki admin filialda qolish
@@ -32,7 +32,7 @@ pytestmark = [
 @qase.id(1)  # ONLINE-1 · TC-LOGIN-01 (Qase ONLINE loyihasi)
 @title("Online: login → active session → dashboard → filial → logout")
 def test_login(page: Page, server: dict):
-    with step("1 - Login (default: alibe@test / 111111)"):
+    with step("1 - Login (test akkaunt: CI secrets / .env)"):
         email, _ = login(page, server)
         print(f"[LOGIN] {email} @ {server['base_url']}")
 
