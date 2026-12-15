@@ -1,11 +1,18 @@
 name: Autotest
 
-# Ishga tushirish:
-#  • repository_dispatch (type: autotest) — Telegram bot shu orqali yuboradi.
-#    Parol client_payload ichida ketadi => Actions UI'da KO'RINMAYDI (public repo xavfsiz).
-#  • workflow_dispatch — qo'lda, faqat DEFAULT login/parol bilan (parol inputi yo'q).
+# CODE-131: GitHub'da faqat toza (passed) testlar. Avtomatik ishga tushish YO'Q — faqat qo'lda yoki Telegram'dan.
 #
-# run-name server + login'ni ko'rsatadi — bot per-login konfliktni shu nom orqali aniqlaydi.
+# Ishga tushirish:
+#  • repository_dispatch (type: autotest) — Telegram bot (telegram-bot/main.ts) shu orqali yuboradi.
+#    client_payload: server, login, password, chat_id. Parol client_payload ichida ketadi => Actions UI'da KO'RINMAYDI.
+#  • workflow_dispatch — qo'lda (Actions UI → «Run workflow»); server tanlanadi, default login/parol (secrets) bilan.
+#
+# server=xtrade — 4 bosqich KETMA-KET (har biri oldingisi yiqilsa ham yuradi; bekor qilinsa — to'xtaydi):
+#   1/4 login (+ oflayn auth diagnostika) → 2/4 xarid→sotuv E2E → 3/4 Кадры и зарплата → 4/4 client_bugs.
+# server=online — faqat tests/online (bitta bosqich).
+# Marker filtri yo'q: daraxtda faqat toza testlar qoldirilgan (CODE-130). Global --reruns yo'q. Qase o'chiq.
+#
+# run-name FORMATI O'ZGARMASIN: bot aktiv run'ni «· <server> · <login|default>» bo'yicha topadi (findActiveRun).
 run-name: "Autotest · ${{ github.event.inputs.server || github.event.client_payload.server }} · ${{ github.event.client_payload.login || 'default' }}"
 
 on:
@@ -14,9 +21,9 @@ on:
       server:
         description: "Server (default login/parol bilan)"
         required: true
-        default: online
+        default: xtrade
         type: choice
-        options: [online, xtrade]
+        options: [xtrade, online]
       chat_id:
         description: "Natija yuboriladigan Telegram chat_id (bo'sh = default secret)"
         required: false
@@ -25,22 +32,72 @@ on:
   repository_dispatch:
     types: [autotest]
 
+# xtrade: bitta login = bitta sessiya (S0) — run'lar navbat bilan. Online boshqa serverda — to'sqinlik qilmaydi.
+concurrency:
+  group: ${{ (github.event.inputs.server || github.event.client_payload.server) == 'xtrade' && 's0-xtrade' || format('autotest-{0}', github.run_id) }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
 env:
-  # Progress/natija xabarlari uchun umumiy qiymatlar (barcha job/step'larda mavjud)
   TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
   TG_CHAT: ${{ github.event.inputs.chat_id || github.event.client_payload.chat_id || secrets.TELEGRAM_CHAT_ID }}
   SRV: ${{ github.event.inputs.server || github.event.client_payload.server }}
   LOGIN: ${{ github.event.client_payload.login }}
+  HEADLESS: "1"
+  QASE_MODE: "off"
+  TZ: Asia/Tashkent   # testlar «bugungi sana» ni ishlatadi — server sanasi bilan bir xil bo'lsin
 
 jobs:
   # ==================================================================================================================
-  # 1) TEST — jonli progress bilan (bitta xabar bosqichma-bosqich tahrirlanadi).
+  # 0) START — server tekshiruvi va progress xabari.
   # ==================================================================================================================
-  test:
+  start:
+    name: "Start"
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 10
     outputs:
-      result: ${{ steps.pytest.outputs.result }}
+      msg_id: ${{ steps.msg.outputs.msg_id }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Server tekshiruvi
+        run: |
+          case "$SRV" in
+            xtrade|online) ;;
+            *) echo "::error::Noma'lum server: '$SRV' (xtrade yoki online bo'lishi kerak)"; exit 1 ;;
+          esac
+
+      - name: Progress — boshlandi
+        id: msg
+        run: |
+          L="${LOGIN:-default}"
+          if [ "$SRV" = "xtrade" ]; then
+            STAGES="1/4 login → 2/4 E2E → 3/4 Кадры → 4/4 client_bugs"
+          else
+            STAGES="online login"
+          fi
+          MSG=$(printf '%s\n' \
+            "🧪 <b>Autotest boshlandi</b>" \
+            "🌐 ${SRV} · 👤 <code>${L}</code>" \
+            "" \
+            "📋 ${STAGES}" | python scripts/tg_notify.py send)
+          echo "msg_id=$MSG" >> "$GITHUB_OUTPUT"
+
+  # ==================================================================================================================
+  # 1) 1/4 login (+ oflayn diagnostika)
+  # ==================================================================================================================
+  login:
+    name: "1/4 login (+ oflayn diagnostika)"
+    needs: [start]
+    if: ${{ always() && !cancelled() && needs.start.result == 'success' && (github.event.inputs.server || github.event.client_payload.server) == 'xtrade' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -59,104 +116,414 @@ jobs:
           python-version: "3.13"
           cache: "pip"
 
-      - name: Progress — boshlandi
+      - name: Install dependencies
         run: |
-          L="${LOGIN:-default}"
-          MSG=$(printf '%s\n' \
-            "🧪 <b>Autotest boshlandi</b>" \
-            "🌐 ${SRV} · 👤 <code>${L}</code>" \
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Progress — 1/4 login (+ oflayn diagnostika)
+        run: |
+          printf '%s\n' \
+            "🧪 <b>Autotest</b> · ${SRV}" \
             "" \
-            "⏳ Muhit tayyorlanmoqda…" | python scripts/tg_notify.py send)
-          echo "PROGRESS_MSG_ID=$MSG" >> "$GITHUB_ENV"
+            "🏃 1/4 login (+ oflayn diagnostika) ketyapti…" | python scripts/tg_notify.py edit "${{ needs.start.outputs.msg_id }}"
+
+      - name: Test — 1/4 login (+ oflayn diagnostika)
+        id: pytest
+        env:
+          IN_LOGIN: ${{ github.event.client_payload.login }}
+          IN_PASSWORD: ${{ github.event.client_payload.password }}
+          # DEFAULT login/parollar (GitHub Secrets) — config/credentials.py env'dan o'qiydi
+          ONLINE_LOGIN: ${{ secrets.ONLINE_LOGIN }}
+          ONLINE_PASSWORD: ${{ secrets.ONLINE_PASSWORD }}
+          XTRADE_LOGIN: ${{ secrets.XTRADE_LOGIN }}
+          XTRADE_PASSWORD: ${{ secrets.XTRADE_PASSWORD }}
+        run: |
+          ARGS=("tests/xtrade/test_login.py" "tests/xtrade/test_auth_flow_diagnostics.py" "--server" "${SRV}" "--alluredir=allure-results" "--junitxml=junit/login.xml" "-p" "no:cacheprovider" "-v")
+          [ -n "$IN_LOGIN" ]    && ARGS+=("--email" "$IN_LOGIN")
+          [ -n "$IN_PASSWORD" ] && ARGS+=("--password" "$IN_PASSWORD")
+          python -m pytest "${ARGS[@]}"
+
+      - name: Natija (Telegram)
+        if: ${{ always() }}
+        env:
+          RESULT: ${{ steps.pytest.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$RESULT" = "success" ]; then VERDICT="✅ O'TDI"; else VERDICT="❌ YIQILDI"; fi
+          SUMMARY=$(python scripts/ci_summary.py allure-results)
+          printf '%s\n' \
+            "🧪 <b>1/4 login (+ oflayn diagnostika)</b> — ${VERDICT}" \
+            "🌐 ${SRV}" \
+            "" \
+            "${SUMMARY}" \
+            "" \
+            "🔗 Run: ${RUN_URL}" | python scripts/tg_notify.py send
+
+      - name: Upload allure-results va junit
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-login
+          path: |
+            allure-results
+            junit
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # ==================================================================================================================
+  # 2) 2/4 xarid→sotuv E2E
+  # ==================================================================================================================
+  e2e:
+    name: "2/4 xarid→sotuv E2E"
+    needs: [start, login]
+    if: ${{ always() && !cancelled() && needs.start.result == 'success' && (github.event.inputs.server || github.event.client_payload.server) == 'xtrade' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Maxfiy qiymatlarni yashirish (log)
+        env:
+          IN_PASSWORD: ${{ github.event.client_payload.password }}
+          ONLINE_PASSWORD: ${{ secrets.ONLINE_PASSWORD }}
+          XTRADE_PASSWORD: ${{ secrets.XTRADE_PASSWORD }}
+        run: |
+          for v in "$IN_PASSWORD" "$ONLINE_PASSWORD" "$XTRADE_PASSWORD"; do
+            [ -n "$v" ] && echo "::add-mask::$v" || true
+          done
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Progress — kutubxonalar
-        if: ${{ always() }}
-        run: |
-          L="${LOGIN:-default}"
-          printf '%s\n' \
-            "🧪 <b>Autotest</b>" \
-            "🌐 ${SRV} · 👤 <code>${L}</code>" \
-            "" \
-            "✅ Kutubxonalar o'rnatildi" \
-            "🌐 Brauzer o'rnatilmoqda…" | python scripts/tg_notify.py edit "$PROGRESS_MSG_ID"
-
       - name: Install Playwright chromium
         run: python -m playwright install --with-deps chromium
 
-      - name: Progress — test ketyapti
-        if: ${{ always() }}
+      - name: Progress — 2/4 xarid→sotuv E2E
         run: |
-          L="${LOGIN:-default}"
           printf '%s\n' \
-            "🧪 <b>Autotest</b>" \
-            "🌐 ${SRV} · 👤 <code>${L}</code>" \
+            "🧪 <b>Autotest</b> · ${SRV}" \
             "" \
-            "✅ Brauzer tayyor" \
-            "🏃 Test ketyapti…" | python scripts/tg_notify.py edit "$PROGRESS_MSG_ID"
+            "🏃 2/4 xarid→sotuv E2E ketyapti…" | python scripts/tg_notify.py edit "${{ needs.start.outputs.msg_id }}"
 
-      - name: Run tests
+      - name: Test — 2/4 xarid→sotuv E2E
         id: pytest
         env:
-          HEADLESS: "1"
-          IN_SERVER: ${{ github.event.inputs.server || github.event.client_payload.server }}
           IN_LOGIN: ${{ github.event.client_payload.login }}
           IN_PASSWORD: ${{ github.event.client_payload.password }}
-          # DEFAULT login/parollar (GitHub Secrets'dan) — config/credentials.py env'dan o'qiydi
+          # DEFAULT login/parollar (GitHub Secrets) — config/credentials.py env'dan o'qiydi
           ONLINE_LOGIN: ${{ secrets.ONLINE_LOGIN }}
           ONLINE_PASSWORD: ${{ secrets.ONLINE_PASSWORD }}
           XTRADE_LOGIN: ${{ secrets.XTRADE_LOGIN }}
           XTRADE_PASSWORD: ${{ secrets.XTRADE_PASSWORD }}
-          # Qase TestOps — har server o'z loyihasiga: xtrade → XTRADE, online → ONLINE.
-          # Boshqa server qiymati kelsa (yoki token yo'q bo'lsa) Qase o'chiq.
-          QASE_MODE: ${{ contains(fromJSON('["online","xtrade"]'), github.event.inputs.server || github.event.client_payload.server) && secrets.QASE_TESTOPS_API_TOKEN != '' && 'testops' || 'off' }}
-          QASE_TESTOPS_PROJECT: ${{ (github.event.inputs.server || github.event.client_payload.server) == 'online' && 'ONLINE' || 'XTRADE' }}
-          QASE_TESTOPS_API_TOKEN: ${{ secrets.QASE_TESTOPS_API_TOKEN }}
-          QASE_TESTOPS_RUN_TITLE: "Autotest · ${{ github.event.inputs.server || github.event.client_payload.server }} · ${{ github.event.client_payload.login || 'default' }} · #${{ github.run_number }}"
-          QASE_TESTOPS_RUN_DESCRIPTION: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
         run: |
-          set +e
-          # E2E zanjiri (~15 daqiqa, tartibli) bu login/smoke run'ga KIRMAYDI — alohida `e2e.yml` da.
-          ARGS=("tests/${IN_SERVER}" "-m" "not e2e" "--server" "${IN_SERVER}" "--alluredir=allure-results" "-v")
+          ARGS=("tests/xtrade/e2e_xarid_sotuv" "--server" "${SRV}" "--alluredir=allure-results" "--junitxml=junit/e2e.xml" "-p" "no:cacheprovider" "-v")
           [ -n "$IN_LOGIN" ]    && ARGS+=("--email" "$IN_LOGIN")
           [ -n "$IN_PASSWORD" ] && ARGS+=("--password" "$IN_PASSWORD")
           python -m pytest "${ARGS[@]}"
-          code=$?
-          if [ "$code" -eq 0 ]; then echo "result=success" >> "$GITHUB_OUTPUT"; else echo "result=failure" >> "$GITHUB_OUTPUT"; fi
-          # Yiqilgan run qizil ko'rinsin. Keyingi qadamlar always() bilan baribir ishlaydi.
-          exit "$code"
 
-      - name: Progress — hisobot
+      - name: Natija (Telegram)
         if: ${{ always() }}
+        env:
+          RESULT: ${{ steps.pytest.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          L="${LOGIN:-default}"
+          if [ "$RESULT" = "success" ]; then VERDICT="✅ O'TDI"; else VERDICT="❌ YIQILDI"; fi
+          SUMMARY=$(python scripts/ci_summary.py allure-results)
           printf '%s\n' \
-            "🧪 <b>Autotest</b>" \
-            "🌐 ${SRV} · 👤 <code>${L}</code>" \
+            "🧪 <b>2/4 xarid→sotuv E2E</b> — ${VERDICT}" \
+            "🌐 ${SRV}" \
             "" \
-            "✅ Test tugadi" \
-            "📊 Hisobot (Allure) tayyorlanmoqda…" | python scripts/tg_notify.py edit "$PROGRESS_MSG_ID"
+            "${SUMMARY}" \
+            "" \
+            "🔗 Run: ${RUN_URL}" | python scripts/tg_notify.py send
 
-      - name: Upload allure-results
+      - name: Upload allure-results va junit
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: allure-results
-          path: allure-results
+          name: allure-e2e
+          path: |
+            allure-results
+            junit
           retention-days: 7
+          if-no-files-found: ignore
 
   # ==================================================================================================================
-  # 2) PUBLISH — Allure -> GitHub Pages, batafsil natija bilan progress xabarini yakunlaydi.
+  # 3) 3/4 Кадры и зарплата
   # ==================================================================================================================
-  publish:
-    needs: test
-    # Bekor qilingan (to'xtatilgan) run'da ISHLAMAYDI — yarim natija + 404 yubormaslik uchun.
-    if: ${{ !cancelled() }}
+  kadry:
+    name: "3/4 Кадры и зарплата"
+    needs: [start, e2e]
+    if: ${{ always() && !cancelled() && needs.start.result == 'success' && (github.event.inputs.server || github.event.client_payload.server) == 'xtrade' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Maxfiy qiymatlarni yashirish (log)
+        env:
+          IN_PASSWORD: ${{ github.event.client_payload.password }}
+          ONLINE_PASSWORD: ${{ secrets.ONLINE_PASSWORD }}
+          XTRADE_PASSWORD: ${{ secrets.XTRADE_PASSWORD }}
+        run: |
+          for v in "$IN_PASSWORD" "$ONLINE_PASSWORD" "$XTRADE_PASSWORD"; do
+            [ -n "$v" ] && echo "::add-mask::$v" || true
+          done
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Progress — 3/4 Кадры и зарплата
+        run: |
+          printf '%s\n' \
+            "🧪 <b>Autotest</b> · ${SRV}" \
+            "" \
+            "🏃 3/4 Кадры и зарплата ketyapti…" | python scripts/tg_notify.py edit "${{ needs.start.outputs.msg_id }}"
+
+      - name: Test — 3/4 Кадры и зарплата
+        id: pytest
+        env:
+          IN_LOGIN: ${{ github.event.client_payload.login }}
+          IN_PASSWORD: ${{ github.event.client_payload.password }}
+          # DEFAULT login/parollar (GitHub Secrets) — config/credentials.py env'dan o'qiydi
+          ONLINE_LOGIN: ${{ secrets.ONLINE_LOGIN }}
+          ONLINE_PASSWORD: ${{ secrets.ONLINE_PASSWORD }}
+          XTRADE_LOGIN: ${{ secrets.XTRADE_LOGIN }}
+          XTRADE_PASSWORD: ${{ secrets.XTRADE_PASSWORD }}
+        run: |
+          ARGS=("tests/xtrade/kadry_zarplata" "--server" "${SRV}" "--alluredir=allure-results" "--junitxml=junit/kadry.xml" "-p" "no:cacheprovider" "-v")
+          [ -n "$IN_LOGIN" ]    && ARGS+=("--email" "$IN_LOGIN")
+          [ -n "$IN_PASSWORD" ] && ARGS+=("--password" "$IN_PASSWORD")
+          python -m pytest "${ARGS[@]}"
+
+      - name: Natija (Telegram)
+        if: ${{ always() }}
+        env:
+          RESULT: ${{ steps.pytest.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$RESULT" = "success" ]; then VERDICT="✅ O'TDI"; else VERDICT="❌ YIQILDI"; fi
+          SUMMARY=$(python scripts/ci_summary.py allure-results)
+          printf '%s\n' \
+            "🧪 <b>3/4 Кадры и зарплата</b> — ${VERDICT}" \
+            "🌐 ${SRV}" \
+            "" \
+            "${SUMMARY}" \
+            "" \
+            "🔗 Run: ${RUN_URL}" | python scripts/tg_notify.py send
+
+      - name: Upload allure-results va junit
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-kadry
+          path: |
+            allure-results
+            junit
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # ==================================================================================================================
+  # 4) 4/4 client_bugs
+  # ==================================================================================================================
+  client_bugs:
+    name: "4/4 client_bugs"
+    needs: [start, kadry]
+    if: ${{ always() && !cancelled() && needs.start.result == 'success' && (github.event.inputs.server || github.event.client_payload.server) == 'xtrade' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Maxfiy qiymatlarni yashirish (log)
+        env:
+          IN_PASSWORD: ${{ github.event.client_payload.password }}
+          ONLINE_PASSWORD: ${{ secrets.ONLINE_PASSWORD }}
+          XTRADE_PASSWORD: ${{ secrets.XTRADE_PASSWORD }}
+        run: |
+          for v in "$IN_PASSWORD" "$ONLINE_PASSWORD" "$XTRADE_PASSWORD"; do
+            [ -n "$v" ] && echo "::add-mask::$v" || true
+          done
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Progress — 4/4 client_bugs
+        run: |
+          printf '%s\n' \
+            "🧪 <b>Autotest</b> · ${SRV}" \
+            "" \
+            "🏃 4/4 client_bugs ketyapti…" | python scripts/tg_notify.py edit "${{ needs.start.outputs.msg_id }}"
+
+      - name: Test — 4/4 client_bugs
+        id: pytest
+        env:
+          IN_LOGIN: ${{ github.event.client_payload.login }}
+          IN_PASSWORD: ${{ github.event.client_payload.password }}
+          # DEFAULT login/parollar (GitHub Secrets) — config/credentials.py env'dan o'qiydi
+          ONLINE_LOGIN: ${{ secrets.ONLINE_LOGIN }}
+          ONLINE_PASSWORD: ${{ secrets.ONLINE_PASSWORD }}
+          XTRADE_LOGIN: ${{ secrets.XTRADE_LOGIN }}
+          XTRADE_PASSWORD: ${{ secrets.XTRADE_PASSWORD }}
+        run: |
+          ARGS=("tests/xtrade/client_bugs" "--server" "${SRV}" "--alluredir=allure-results" "--junitxml=junit/client_bugs.xml" "-p" "no:cacheprovider" "-v")
+          [ -n "$IN_LOGIN" ]    && ARGS+=("--email" "$IN_LOGIN")
+          [ -n "$IN_PASSWORD" ] && ARGS+=("--password" "$IN_PASSWORD")
+          python -m pytest "${ARGS[@]}"
+
+      - name: Natija (Telegram)
+        if: ${{ always() }}
+        env:
+          RESULT: ${{ steps.pytest.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$RESULT" = "success" ]; then VERDICT="✅ O'TDI"; else VERDICT="❌ YIQILDI"; fi
+          SUMMARY=$(python scripts/ci_summary.py allure-results)
+          printf '%s\n' \
+            "🧪 <b>4/4 client_bugs</b> — ${VERDICT}" \
+            "🌐 ${SRV}" \
+            "" \
+            "${SUMMARY}" \
+            "" \
+            "🔗 Run: ${RUN_URL}" | python scripts/tg_notify.py send
+
+      - name: Upload allure-results va junit
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-client_bugs
+          path: |
+            allure-results
+            junit
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # ==================================================================================================================
+  # online) online login
+  # ==================================================================================================================
+  online:
+    name: "online login"
+    needs: [start]
+    if: ${{ always() && !cancelled() && needs.start.result == 'success' && (github.event.inputs.server || github.event.client_payload.server) == 'online' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Maxfiy qiymatlarni yashirish (log)
+        env:
+          IN_PASSWORD: ${{ github.event.client_payload.password }}
+          ONLINE_PASSWORD: ${{ secrets.ONLINE_PASSWORD }}
+          XTRADE_PASSWORD: ${{ secrets.XTRADE_PASSWORD }}
+        run: |
+          for v in "$IN_PASSWORD" "$ONLINE_PASSWORD" "$XTRADE_PASSWORD"; do
+            [ -n "$v" ] && echo "::add-mask::$v" || true
+          done
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Progress — online login
+        run: |
+          printf '%s\n' \
+            "🧪 <b>Autotest</b> · ${SRV}" \
+            "" \
+            "🏃 online login ketyapti…" | python scripts/tg_notify.py edit "${{ needs.start.outputs.msg_id }}"
+
+      - name: Test — online login
+        id: pytest
+        env:
+          IN_LOGIN: ${{ github.event.client_payload.login }}
+          IN_PASSWORD: ${{ github.event.client_payload.password }}
+          # DEFAULT login/parollar (GitHub Secrets) — config/credentials.py env'dan o'qiydi
+          ONLINE_LOGIN: ${{ secrets.ONLINE_LOGIN }}
+          ONLINE_PASSWORD: ${{ secrets.ONLINE_PASSWORD }}
+          XTRADE_LOGIN: ${{ secrets.XTRADE_LOGIN }}
+          XTRADE_PASSWORD: ${{ secrets.XTRADE_PASSWORD }}
+        run: |
+          ARGS=("tests/online" "--server" "${SRV}" "--alluredir=allure-results" "--junitxml=junit/online.xml" "-p" "no:cacheprovider" "-v")
+          [ -n "$IN_LOGIN" ]    && ARGS+=("--email" "$IN_LOGIN")
+          [ -n "$IN_PASSWORD" ] && ARGS+=("--password" "$IN_PASSWORD")
+          python -m pytest "${ARGS[@]}"
+
+      - name: Natija (Telegram)
+        if: ${{ always() }}
+        env:
+          RESULT: ${{ steps.pytest.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$RESULT" = "success" ]; then VERDICT="✅ O'TDI"; else VERDICT="❌ YIQILDI"; fi
+          SUMMARY=$(python scripts/ci_summary.py allure-results)
+          printf '%s\n' \
+            "🧪 <b>online login</b> — ${VERDICT}" \
+            "🌐 ${SRV}" \
+            "" \
+            "${SUMMARY}" \
+            "" \
+            "🔗 Run: ${RUN_URL}" | python scripts/tg_notify.py send
+
+      - name: Upload allure-results va junit
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-online
+          path: |
+            allure-results
+            junit
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # ==================================================================================================================
+  # REPORT — hamma bosqich allure'ini birlashtirib GitHub Pages'ga chiqaradi va yakuniy natijani yuboradi.
+  # ==================================================================================================================
+  report:
+    name: "Hisobot"
+    needs: [start, login, e2e, kadry, client_bugs, online]
+    # Bekor qilingan run'da ISHLAMAYDI — yarim natija + 404 yubormaslik uchun.
+    if: ${{ !cancelled() && needs.start.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
       pages: read
@@ -166,11 +533,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4          # scripts/ uchun
 
-      - name: Download allure-results
+      - name: Download allure-results (hamma bosqich)
         uses: actions/download-artifact@v4
         with:
-          name: allure-results
-          path: allure-results
+          pattern: allure-*
+          merge-multiple: true
+          path: artefakt
+
+      - name: Allure natijalarini yig'ish
+        run: |
+          mkdir -p allure-results
+          cp -r artefakt/allure-results/. allure-results/ 2>/dev/null || true
+          ls allure-results | wc -l
 
       - uses: actions/setup-python@v5
         with:
@@ -200,7 +574,6 @@ jobs:
           keep_files: true
 
       - name: Wait for Allure link (Pages tayyor bo'lsin)
-        if: ${{ always() }}
         env:
           OWNER: ${{ github.repository_owner }}
           REPO: ${{ github.event.repository.name }}
@@ -219,7 +592,11 @@ jobs:
       - name: Yakuniy natija (Telegram)
         if: ${{ always() }}
         env:
-          RESULT: ${{ needs.test.outputs.result }}
+          R_LOGIN: ${{ needs.login.result }}
+          R_E2E: ${{ needs.e2e.result }}
+          R_KADRY: ${{ needs.kadry.result }}
+          R_CB: ${{ needs.client_bugs.result }}
+          R_ONLINE: ${{ needs.online.result }}
           OWNER: ${{ github.repository_owner }}
           REPO: ${{ github.event.repository.name }}
           RUN_ID: ${{ github.run_id }}
@@ -228,11 +605,21 @@ jobs:
           OWNER_LC=$(echo "$OWNER" | tr '[:upper:]' '[:lower:]')
           ALLURE_URL="https://${OWNER_LC}.github.io/${REPO}/reports/${RUN_ID}/"
           L="${LOGIN:-default}"
-          if [ "$RESULT" = "success" ]; then VERDICT="✅ MUVAFFAQIYATLI"; else VERDICT="❌ XATOLIK BOR"; fi
+          mark() { case "$1" in success) echo "✅";; failure) echo "❌";; skipped) echo "➖";; *) echo "⚠️";; esac; }
+          if [ "$SRV" = "xtrade" ]; then
+            STAGES=$(printf '%s\n' "$(mark $R_LOGIN) 1/4 login" "$(mark $R_E2E) 2/4 xarid→sotuv E2E" "$(mark $R_KADRY) 3/4 Кадры" "$(mark $R_CB) 4/4 client_bugs")
+            ALL="$R_LOGIN $R_E2E $R_KADRY $R_CB"
+          else
+            STAGES="$(mark $R_ONLINE) online login"
+            ALL="$R_ONLINE"
+          fi
+          if echo "$ALL" | grep -qE "failure|cancelled"; then VERDICT="❌ XATOLIK BOR"; else VERDICT="✅ MUVAFFAQIYATLI"; fi
           SUMMARY=$(python scripts/ci_summary.py allure-results)
           printf '%s\n' \
             "🧪 <b>Autotest tugadi</b> — ${VERDICT}" \
             "🌐 ${SRV} · 👤 <code>${L}</code>" \
+            "" \
+            "${STAGES}" \
             "" \
             "${SUMMARY}" \
             "" \
