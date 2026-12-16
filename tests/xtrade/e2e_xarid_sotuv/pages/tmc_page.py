@@ -240,6 +240,20 @@ class TmcPage:
                 self.page.keyboard.press("Escape")
                 self.page.wait_for_timeout(1_000)
 
+    def _change_state(self, name: str, button: str):
+        """Qator tugmasi («Активный»/«Неактивный») + «Да» → `inventory_list$change_state` JAVOBINI kutadi (CODE-137).
+        Run #18 (CI): status o'zgartirish jim bajarilmadi — ТМЦ «Неактивный» qoldi, oxirgi find_in_list «Нет результатов».
+        Javobsiz keyingi goto (open_list) so'rovni bekor qilishi yoki bosish yutilishi mumkin edi; endi aniq xato."""
+        try:
+            with self.page.expect_response(lambda r: "$change_state" in r.url, timeout=20_000) as info:
+                click_row_button(self.b, name, button)      # CODE-043: qator tanlanishi + tugma (≤ 15 s)
+                self._confirm_yes()
+        except PlaywrightTimeout as e:
+            raise AssertionError(f"«{name}» → «{button}»: 20 s ichida `$change_state` so'rovi/javobi kelmadi "
+                                 f"(«Да» bosilmadi yoki so'rov bekor bo'ldi), url={self.page.url}") from e
+        assert info.value.ok, f"«{name}» → «{button}»: `$change_state` HTTP {info.value.status}"
+        self.page.wait_for_timeout(1_000)   # ro'yxat o'z `:table` yangilanishini boshlashi uchun
+
     def toggle_status_in_list(self, name: str):
         """Ro'yxatda: «Неактивный» → («Показать все» filtri) → «Активный». Oxiri Активный — zanjir uchun SHART.
 
@@ -250,18 +264,14 @@ class TmcPage:
             uchun «Показать все» filtri yoqilib, qidirib topiladi."""
         # --- Неактивный (qator hozircha faol, default ro'yxatda) ---
         self.find_in_list(name)
-        click_row_button(self.b, name, "Неактивный")      # CODE-043: qator tanlanishi + tugma (≤ 15 s)
-        self._confirm_yes()
-        self.page.wait_for_timeout(1_500)
+        self._change_state(name, "Неактивный")
         # --- qayta Активный: «Показать все» bilan nofaolni topib ---
         self.open_list()
         self.page.get_by_role("button", name="Создать", exact=True).first.wait_for(state="visible", timeout=30_000)
         self._show_all_in_list()
         self.b.search_list(name)
         self.page.wait_for_timeout(1_500)
-        click_row_button(self.b, name, "Активный")      # CODE-043: qator tanlanishi + tugma (≤ 15 s)
-        self._confirm_yes()
-        self.page.wait_for_timeout(1_500)
+        self._change_state(name, "Активный")
         # tasdiq: endi aktiv → DEFAULT (faol) ro'yxatda qayta ko'rinadi (zanjir uchun SHART)
         self.find_in_list(name)
 
