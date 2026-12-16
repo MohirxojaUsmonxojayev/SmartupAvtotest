@@ -1,0 +1,12 @@
+month = Декабрь 2026
+kpi_name = QA-KZ-16121701-KPIE2E
+kpi_plan_id = 4001
+bonus_name = QA-KZ-16121701-BonusE2E
+bonus_setting_id = 3241
+dash_fact_before = 2710046.1908
+result_fact_before = 130000.0
+order_id = 1194743
+order_tp = QA-KZ-AT-Xodim
+dash_fact_after = 2720046.1908
+result_row_to_pay = 2000.0
+bonus_to_pay = 1000.0

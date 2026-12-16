@@ -1,0 +1,2 @@
+403 https://app3.greenwhite.uz/xtrade/b/trade/tcc/app$widget_session
+500 https://app3.greenwhite.uz/xtrade/ka/b/trade/tr/plugin:get_survey_data

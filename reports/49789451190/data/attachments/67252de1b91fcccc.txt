@@ -1,0 +1,4 @@
+status: 200
+vaqt: 0.20s
+
+{"count":1,"data":[["QA-KZ-16121701-Xodim010P","QA-KZ-16121701-Xodim010P","1781","QA_T18_Otdel","1981","QA_T18_Lavozim","A","577636"]]}

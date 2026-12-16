@@ -1,0 +1,1 @@
+[kz] M-7: Расчеты зарплаты — i18n xom (['table.month', 'table.book_number', 'table.book_date', 'table.book_name', 'table.c_accrued_amount_base']), 1-ochish

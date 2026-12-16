@@ -1,0 +1,1 @@
+{"p":{"column":["room_name","product_name","plan_date_name","s_value","q_value","w_value","r_value","a_value","plan_date","room_id","product_id"],"filter":["plan_date","=",["01.11.2026"]],"sort":["-plan_date"],"offset":0,"limit":50}}
