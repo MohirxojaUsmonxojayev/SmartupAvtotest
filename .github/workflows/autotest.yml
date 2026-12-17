@@ -7,8 +7,8 @@ name: Autotest
 #    client_payload: server, login, password, chat_id. Parol client_payload ichida ketadi => Actions UI'da KO'RINMAYDI.
 #  • workflow_dispatch — qo'lda (Actions UI → «Run workflow»); server tanlanadi, default login/parol (secrets) bilan.
 #
-# server=xtrade — 4 bosqich KETMA-KET (har biri oldingisi yiqilsa ham yuradi; bekor qilinsa — to'xtaydi):
-#   1/4 login (+ oflayn auth diagnostika) → 2/4 xarid→sotuv E2E → 3/4 Кадры и зарплата → 4/4 client_bugs.
+# server=xtrade — 5 bosqich KETMA-KET (har biri oldingisi yiqilsa ham yuradi; bekor qilinsa — to'xtaydi):
+#   1/5 login (+ oflayn auth diagnostika) → 2/5 xarid→sotuv E2E → 3/5 Кадры и зарплата → 4/5 client_bugs → 5/5 api (admin@xan Basic Auth, secret API_PASSWORD).
 # server=online — faqat tests/online (bitta bosqich).
 # Marker filtri yo'q: daraxtda faqat toza testlar qoldirilgan (CODE-130). Global --reruns yo'q. Qase o'chiq.
 #
@@ -78,7 +78,7 @@ jobs:
         run: |
           L="${LOGIN:-default}"
           if [ "$SRV" = "xtrade" ]; then
-            STAGES="1/4 login → 2/4 E2E → 3/4 Кадры → 4/4 client_bugs"
+            STAGES="1/5 login → 2/5 E2E → 3/5 Кадры → 4/5 client_bugs"
           else
             STAGES="online login"
           fi
@@ -90,10 +90,10 @@ jobs:
           echo "msg_id=$MSG" >> "$GITHUB_OUTPUT"
 
   # ==================================================================================================================
-  # 1) 1/4 login (+ oflayn diagnostika)
+  # 1) 1/5 login (+ oflayn diagnostika)
   # ==================================================================================================================
   login:
-    name: "1/4 login (+ oflayn diagnostika)"
+    name: "1/5 login (+ oflayn diagnostika)"
     needs: [start]
     if: ${{ always() && !cancelled() && needs.start.result == 'success' && (github.event.inputs.server || github.event.client_payload.server) == 'xtrade' }}
     runs-on: ubuntu-latest
@@ -124,14 +124,14 @@ jobs:
       - name: Install Playwright chromium
         run: python -m playwright install --with-deps chromium
 
-      - name: Progress — 1/4 login (+ oflayn diagnostika)
+      - name: Progress — 1/5 login (+ oflayn diagnostika)
         run: |
           printf '%s\n' \
             "🧪 <b>Autotest</b> · ${SRV}" \
             "" \
-            "🏃 1/4 login (+ oflayn diagnostika) ketyapti…" | python scripts/tg_notify.py edit "${{ needs.start.outputs.msg_id }}"
+            "🏃 1/5 login (+ oflayn diagnostika) ketyapti…" | python scripts/tg_notify.py edit "${{ needs.start.outputs.msg_id }}"
 
-      - name: Test — 1/4 login (+ oflayn diagnostika)
+      - name: Test — 1/5 login (+ oflayn diagnostika)
         id: pytest
         env:
           IN_LOGIN: ${{ github.event.client_payload.login }}
@@ -156,7 +156,7 @@ jobs:
           if [ "$RESULT" = "success" ]; then VERDICT="✅ O'TDI"; else VERDICT="❌ YIQILDI"; fi
           SUMMARY=$(python scripts/ci_summary.py allure-results)
           printf '%s\n' \
-            "🧪 <b>1/4 login (+ oflayn diagnostika)</b> — ${VERDICT}" \
+            "🧪 <b>1/5 login (+ oflayn diagnostika)</b> — ${VERDICT}" \
             "🌐 ${SRV}" \
             "" \
             "${SUMMARY}" \
@@ -175,10 +175,10 @@ jobs:
           if-no-files-found: ignore
 
   # ==================================================================================================================
-  # 2) 2/4 xarid→sotuv E2E
+  # 2) 2/5 xarid→sotuv E2E
   # ==================================================================================================================
   e2e:
-    name: "2/4 xarid→sotuv E2E"
+    name: "2/5 xarid→sotuv E2E"
     needs: [start, login]
     if: ${{ always() && !cancelled() && needs.start.result == 'success' && (github.event.inputs.server || github.event.client_payload.server) == 'xtrade' }}
     runs-on: ubuntu-latest
@@ -209,14 +209,14 @@ jobs:
       - name: Install Playwright chromium
         run: python -m playwright install --with-deps chromium
 
-      - name: Progress — 2/4 xarid→sotuv E2E
+      - name: Progress — 2/5 xarid→sotuv E2E
         run: |
           printf '%s\n' \
             "🧪 <b>Autotest</b> · ${SRV}" \
             "" \
-            "🏃 2/4 xarid→sotuv E2E ketyapti…" | python scripts/tg_notify.py edit "${{ needs.start.outputs.msg_id }}"
+            "🏃 2/5 xarid→sotuv E2E ketyapti…" | python scripts/tg_notify.py edit "${{ needs.start.outputs.msg_id }}"
 
-      - name: Test — 2/4 xarid→sotuv E2E
+      - name: Test — 2/5 xarid→sotuv E2E
         id: pytest
         env:
           IN_LOGIN: ${{ github.event.client_payload.login }}
@@ -241,7 +241,7 @@ jobs:
           if [ "$RESULT" = "success" ]; then VERDICT="✅ O'TDI"; else VERDICT="❌ YIQILDI"; fi
           SUMMARY=$(python scripts/ci_summary.py allure-results)
           printf '%s\n' \
-            "🧪 <b>2/4 xarid→sotuv E2E</b> — ${VERDICT}" \
+            "🧪 <b>2/5 xarid→sotuv E2E</b> — ${VERDICT}" \
             "🌐 ${SRV}" \
             "" \
             "${SUMMARY}" \
@@ -260,10 +260,10 @@ jobs:
           if-no-files-found: ignore
 
   # ==================================================================================================================
-  # 3) 3/4 Кадры и зарплата
+  # 3) 3/5 Кадры и зарплата
   # ==================================================================================================================
   kadry:
-    name: "3/4 Кадры и зарплата"
+    name: "3/5 Кадры и зарплата"
     needs: [start, e2e]
     if: ${{ always() && !cancelled() && needs.start.result == 'success' && (github.event.inputs.server || github.event.client_payload.server) == 'xtrade' }}
     runs-on: ubuntu-latest
@@ -294,14 +294,14 @@ jobs:
       - name: Install Playwright chromium
         run: python -m playwright install --with-deps chromium
 
-      - name: Progress — 3/4 Кадры и зарплата
+      - name: Progress — 3/5 Кадры и зарплата
         run: |
           printf '%s\n' \
             "🧪 <b>Autotest</b> · ${SRV}" \
             "" \
-            "🏃 3/4 Кадры и зарплата ketyapti…" | python scripts/tg_notify.py edit "${{ needs.start.outputs.msg_id }}"
+            "🏃 3/5 Кадры и зарплата ketyapti…" | python scripts/tg_notify.py edit "${{ needs.start.outputs.msg_id }}"
 
-      - name: Test — 3/4 Кадры и зарплата
+      - name: Test — 3/5 Кадры и зарплата
         id: pytest
         env:
           IN_LOGIN: ${{ github.event.client_payload.login }}
@@ -326,7 +326,7 @@ jobs:
           if [ "$RESULT" = "success" ]; then VERDICT="✅ O'TDI"; else VERDICT="❌ YIQILDI"; fi
           SUMMARY=$(python scripts/ci_summary.py allure-results)
           printf '%s\n' \
-            "🧪 <b>3/4 Кадры и зарплата</b> — ${VERDICT}" \
+            "🧪 <b>3/5 Кадры и зарплата</b> — ${VERDICT}" \
             "🌐 ${SRV}" \
             "" \
             "${SUMMARY}" \
@@ -345,10 +345,10 @@ jobs:
           if-no-files-found: ignore
 
   # ==================================================================================================================
-  # 4) 4/4 client_bugs
+  # 4) 4/5 client_bugs
   # ==================================================================================================================
   client_bugs:
-    name: "4/4 client_bugs"
+    name: "4/5 client_bugs"
     needs: [start, kadry]
     if: ${{ always() && !cancelled() && needs.start.result == 'success' && (github.event.inputs.server || github.event.client_payload.server) == 'xtrade' }}
     runs-on: ubuntu-latest
@@ -379,14 +379,14 @@ jobs:
       - name: Install Playwright chromium
         run: python -m playwright install --with-deps chromium
 
-      - name: Progress — 4/4 client_bugs
+      - name: Progress — 4/5 client_bugs
         run: |
           printf '%s\n' \
             "🧪 <b>Autotest</b> · ${SRV}" \
             "" \
-            "🏃 4/4 client_bugs ketyapti…" | python scripts/tg_notify.py edit "${{ needs.start.outputs.msg_id }}"
+            "🏃 4/5 client_bugs ketyapti…" | python scripts/tg_notify.py edit "${{ needs.start.outputs.msg_id }}"
 
-      - name: Test — 4/4 client_bugs
+      - name: Test — 4/5 client_bugs
         id: pytest
         env:
           IN_LOGIN: ${{ github.event.client_payload.login }}
@@ -411,7 +411,7 @@ jobs:
           if [ "$RESULT" = "success" ]; then VERDICT="✅ O'TDI"; else VERDICT="❌ YIQILDI"; fi
           SUMMARY=$(python scripts/ci_summary.py allure-results)
           printf '%s\n' \
-            "🧪 <b>4/4 client_bugs</b> — ${VERDICT}" \
+            "🧪 <b>4/5 client_bugs</b> — ${VERDICT}" \
             "🌐 ${SRV}" \
             "" \
             "${SUMMARY}" \
@@ -423,6 +423,82 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: allure-client_bugs
+          path: |
+            allure-results
+            junit
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # ==================================================================================================================
+  # 5) 5/5 api (CODE-141) — admin@xan Basic Auth; S0 paroli (XTRADE_PASSWORD) BERILMAYDI.
+  # ==================================================================================================================
+  api:
+    name: "5/5 api"
+    needs: [start, client_bugs]
+    if: ${{ always() && !cancelled() && needs.start.result == 'success' && (github.event.inputs.server || github.event.client_payload.server) == 'xtrade' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: API_PASSWORD tekshiruvi
+        env:
+          API_PASSWORD: ${{ secrets.API_PASSWORD }}
+        run: |
+          if [ -z "$API_PASSWORD" ]; then
+            echo "::error::API_PASSWORD secret bo'sh yoki yo'q (admin@xan Basic Auth paroli kerak)"; exit 1
+          fi
+          echo "::add-mask::$API_PASSWORD"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Progress — 5/5 api
+        run: |
+          printf '%s\n' \
+            "🧪 <b>Autotest</b> · ${SRV}" \
+            "" \
+            "🏃 5/5 api ketyapti…" | python scripts/tg_notify.py edit "${{ needs.start.outputs.msg_id }}"
+
+      - name: Test — 5/5 api
+        id: pytest
+        env:
+          API_PASSWORD: ${{ secrets.API_PASSWORD }}
+          API_UI_PASSWORD: ${{ secrets.API_PASSWORD }}
+        run: |
+          python -m pytest tests/xtrade/api_tests -m api --alluredir=allure-results --junitxml=junit/api.xml -p no:cacheprovider -v
+
+      - name: Natija (Telegram)
+        if: ${{ always() }}
+        env:
+          RESULT: ${{ steps.pytest.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$RESULT" = "success" ]; then VERDICT="✅ O'TDI"; else VERDICT="❌ YIQILDI"; fi
+          SUMMARY=$(python scripts/ci_summary.py allure-results)
+          printf '%s\n' \
+            "🧪 <b>5/5 api</b> — ${VERDICT}" \
+            "🌐 ${SRV}" \
+            "" \
+            "${SUMMARY}" \
+            "" \
+            "🔗 Run: ${RUN_URL}" | python scripts/tg_notify.py send
+
+      - name: Upload allure-results va junit
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-api
           path: |
             allure-results
             junit
@@ -519,7 +595,7 @@ jobs:
   # ==================================================================================================================
   report:
     name: "Hisobot"
-    needs: [start, login, e2e, kadry, client_bugs, online]
+    needs: [start, login, e2e, kadry, client_bugs, api, online]
     # Bekor qilingan run'da ISHLAMAYDI — yarim natija + 404 yubormaslik uchun.
     if: ${{ !cancelled() && needs.start.result == 'success' }}
     runs-on: ubuntu-latest
@@ -596,6 +672,7 @@ jobs:
           R_E2E: ${{ needs.e2e.result }}
           R_KADRY: ${{ needs.kadry.result }}
           R_CB: ${{ needs.client_bugs.result }}
+          R_API: ${{ needs.api.result }}
           R_ONLINE: ${{ needs.online.result }}
           OWNER: ${{ github.repository_owner }}
           REPO: ${{ github.event.repository.name }}
@@ -607,8 +684,8 @@ jobs:
           L="${LOGIN:-default}"
           mark() { case "$1" in success) echo "✅";; failure) echo "❌";; skipped) echo "➖";; *) echo "⚠️";; esac; }
           if [ "$SRV" = "xtrade" ]; then
-            STAGES=$(printf '%s\n' "$(mark $R_LOGIN) 1/4 login" "$(mark $R_E2E) 2/4 xarid→sotuv E2E" "$(mark $R_KADRY) 3/4 Кадры" "$(mark $R_CB) 4/4 client_bugs")
-            ALL="$R_LOGIN $R_E2E $R_KADRY $R_CB"
+            STAGES=$(printf '%s\n' "$(mark $R_LOGIN) 1/5 login" "$(mark $R_E2E) 2/5 xarid→sotuv E2E" "$(mark $R_KADRY) 3/5 Кадры" "$(mark $R_CB) 4/5 client_bugs" "$(mark $R_API) 5/5 api")
+            ALL="$R_LOGIN $R_E2E $R_KADRY $R_CB $R_API"
           else
             STAGES="$(mark $R_ONLINE) online login"
             ALL="$R_ONLINE"

@@ -6,6 +6,7 @@ Asos: origin/main (2f77399) + `tests/xtrade/api_tests/`, `scripts/run_api.sh`, `
 - Qamrov: 63 endpoint spetsifikatsiyasidan 59 tasdiqlangan, 2 qisman, 2 chiqarilgan (API-S-19 onlayn kassa, API-S-20 marking/CRPT — MOKHIR-023); UI forma tekshiruvi 61 endpoint.
 - v0.4 da YO'Q (lokal `api-tests` da qoladi): barcha skip/xfail (known_bug) testlar — funksiya darajasida, shu jumladan aralash parametrli 9 funksiya (`test_api_010_export_contract` fayli butunlay); Return Reason export 403 (MOKHIR-016, TASK-2198).
 - Yiqilish/error yo'q. Run: 20261217_1141_api (to'liq), 20261217_1238_api (tasdiq).
+- Actions (`autotest.yml`): xtrade da 5-bosqich `5/5 api` (client_bugs dan keyin, ketma-ket; `pytest tests/xtrade/api_tests -m api`, admin@xan Basic Auth, secret `API_PASSWORD`; S0 paroli ishlatilmaydi). Bosqich yorliqlari 1/4…4/4 → 1/5…5/5.
 - `scripts/run_api.sh`: `addopts` ga `-p config.pytest_profile` qo'shildi (main'dagi `--profile` plagini bilan).
 
 ## GitHub'da faqat toza testlar (15.12.2026)
@@ -13,7 +14,7 @@ Asos: origin/main (2f77399) + `tests/xtrade/api_tests/`, `scripts/run_api.sh`, `
 - Actions: faqat `autotest.yml` (cron/schedule yo'q): xtrade — 1/4 login → 2/4 E2E → 3/4 Кадры → 4/4 client_bugs ketma-ket; online — tests/online; qo'lda yoki Telegram'dan. `e2e.yml`, `versions.yml` olib tashlandi.
 - Olib tashlandi: 10 ta `cb_bug` (client_bugs), 5 ta `cash_blocked` (kz_smoke_pay 007/009/011/012/013).
 
-- Actions: versions.yml — qo`lda ishga tushiriladi, v0.1 → v0.2 → v0.3 tag`lari ketma-ket yuradi.
+- (eskirgan) `versions.yml` CODE-131 da olib tashlangan; taglar qo'lda qo'yiladi (v0.1–v0.4).
 
 ## v0.2 — Кадры и зарплата (kz_server)
 Asos: v0.1 + `tests/xtrade/kadry_zarplata/` (commit'lar 5fc843c, 23a469b, 9bffc7d).
