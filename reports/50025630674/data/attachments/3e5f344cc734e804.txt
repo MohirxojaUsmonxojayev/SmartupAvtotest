@@ -1,0 +1,22 @@
+status: 200
+vaqt: 0.18s
+content-type: text/plain;charset=UTF-8
+
+{
+  "successes": [
+  ],
+  "errors": [
+    {
+      "code": "QA-API-1712-171208-N-O5",
+      "message": "ORA-20000: Штат не найден. Код штата ="
+    }
+  ],
+  "limits": {
+    "has_limit": "N",
+    "limit_quant": "",
+    "object_count": "",
+    "day_range_limit": "",
+    "request_quant": "",
+    "left_limit_quant": ""
+  }
+}

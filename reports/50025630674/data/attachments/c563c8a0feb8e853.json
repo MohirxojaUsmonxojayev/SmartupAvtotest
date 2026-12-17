@@ -1,0 +1,39 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mr/inventory$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "351",
+    "Authorization": "***"
+  },
+  "body": {
+    "inventory": [
+      {
+        "code": "QA-API-1712-171208-INV",
+        "name": "QA-API-1712-171208 TMC INV",
+        "short_name": "QA-API-1712-171208 INV",
+        "measure_code": "QA-API-U1",
+        "state": "A",
+        "weight_netto": "1",
+        "weight_brutto": "1.2",
+        "article_code": "QA-API-1712-171208-INV-ART",
+        "inventory_kinds": [
+          {
+            "inventory_kind": "G"
+          }
+        ],
+        "sector_codes": [
+          {
+            "sector_code": "002"
+          }
+        ]
+      }
+    ]
+  }
+}

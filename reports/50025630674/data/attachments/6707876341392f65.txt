@@ -1,0 +1,5 @@
+status: 200
+vaqt: 5.71s
+content-type: text/plain;charset=UTF-8
+
+{"person_group":[{"person_group_id":"79126","code":"QA-API-PRG","name":"QA-API shaxs guruhi QA-API-1712-123816","person_kind":"L","state":"A","person_group_types":[{"person_type_id":"232216","code":"QA-API-PRGT1","name":"QA-API tur 1 QA-API-1712-123816","state":"A","order_no":"2"}]}],"limits":{"has_limit":"N","limit_quant":"","object_count":"","day_range_limit":"","request_quant":"","left_limit_quant":""}}

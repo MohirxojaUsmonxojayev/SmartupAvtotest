@@ -1,0 +1,37 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mkw/stocktaking$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "405",
+    "Authorization": "***"
+  },
+  "body": {
+    "stocktaking": [
+      {
+        "filial_code": "001",
+        "external_id": "QA-API-1712-171208-ST",
+        "stocktaking_number": "QA-1712-171208-ST",
+        "stocktaking_date": "17.12.2026",
+        "status": "D",
+        "warehouse_code": "QA-API-WH1",
+        "currency_code": "860",
+        "note": "QA-API CODE-046",
+        "stocktaking_items": [
+          {
+            "external_id": "QA-API-1712-171208-ST-1",
+            "product_code": "QA-API-1712-171208-WHI",
+            "inventory_kind": "G",
+            "quantity": "7"
+          }
+        ]
+      }
+    ]
+  }
+}

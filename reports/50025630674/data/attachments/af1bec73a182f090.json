@@ -1,0 +1,39 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mkw/movement$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "467",
+    "Authorization": "***"
+  },
+  "body": {
+    "movement": [
+      {
+        "filial_code": "001",
+        "external_id": "QA-API-1712-171208-MV",
+        "movement_number": "QA-1712-171208-MV",
+        "from_movement_date": "17.12.2026",
+        "to_movement_date": "17.12.2026",
+        "status": "C",
+        "from_warehouse_code": "QA-API-WH1",
+        "to_warehouse_code": "QA-API-WH2",
+        "note": "QA-API CODE-046",
+        "movement_items": [
+          {
+            "external_id": "QA-API-1712-171208-MV-1",
+            "product_code": "QA-API-1712-171208-WHI",
+            "inventory_kind": "G",
+            "on_balance": "Y",
+            "quantity": "2"
+          }
+        ]
+      }
+    ]
+  }
+}

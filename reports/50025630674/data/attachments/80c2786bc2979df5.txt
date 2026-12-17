@@ -1,0 +1,5 @@
+status: 400
+vaqt: 0.21s
+content-type: text/plain;charset=UTF-8
+
+В запросе указан большой период. Разрешённое количество дней = 7

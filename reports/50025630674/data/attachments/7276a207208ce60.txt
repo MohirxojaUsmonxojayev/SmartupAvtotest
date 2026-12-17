@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.29s
+content-type: text/plain;charset=UTF-8
+
+{"movement":[{"filial_code":"001","external_id":"QA-API-1712-171208-MV","movement_id":"29570","status":"C","movement_number":"QA-1712-171208-MV","from_movement_date":"17.12.2026 00:00:00","to_movement_date":"17.12.2026 00:00:00","request_id":null,"from_warehouse_code":"QA-API-WH1","to_warehouse_code":"QA-API-WH2","reason_code":null,"note":"QA-API CODE-046","barcode":"1170029570","movement_items":[{"external_id":"QA-API-1712-171208-MV-1","movement_item_id":"154198","request_item_id":null,"product_code":"QA-API-1712-171208-WHI","product_article_code":"QA-API-1712-171208-WHI-ART","serial_number":null,"inventory_kind":"G","on_balance":"Y","card_code":null,"expiry_date":null,"quantity":"2","batch_number":null}]}],"limits":{"has_limit":"N","limit_quant":"","object_count":"","day_range_limit":"","request_quant":"","left_limit_quant":""}}

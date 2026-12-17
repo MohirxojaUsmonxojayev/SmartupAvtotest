@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.25s
+content-type: text/plain;charset=UTF-8
+
+{"return":[{"filial_code":"001","external_id":"QA-API-1712-171208-RS","return_id":"2341","return_time":"17.12.2026","return_number":"QA-1712-171208-RS","currency_code":"860","warehouse_code":"QA-API-WH1","supplier_code":"QA-API-1712-171208-WHS","reason_code":null,"purchase_id":null,"note":"QA-API CODE-046","owner_person_code":"QA-API-1712-171208-WHS","contract_code":null,"invoice_number":null,"invoice_date":null,"status":"C","return_items":[{"external_id":"QA-API-1712-171208-RS-1","return_item_id":"2581","purchase_item_id":null,"input_id":null,"input_item_id":null,"serial_number":null,"inventory_kind":"G","on_balance":"Y","product_code":"QA-API-1712-171208-WHI","product_article_code":"QA-API-1712-171208-WHI-ART","card_code":null,"expiry_date":null,"batch_number":"20261217000003361026","quantity":"1","price":"100","margin_kind":"A","margin_value":"0","vat_percent":null,"vat_amount":"0"}]}],"limits":{"has_limit":"N","limit_quant":"","object_count":"","day_range_limit":"","request_quant":"","left_limit_quant":""}}

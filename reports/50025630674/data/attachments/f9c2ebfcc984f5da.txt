@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.65s
+content-type: text/plain;charset=UTF-8
+
+{"writeoff":[{"filial_code":"001","external_id":"QA-API-1712-171208-WO","writeoff_id":"6907","status":"A","writeoff_number":"QA-1712-171208-WO","writeoff_date":"17.12.2026","currency_code":"860","warehouse_code":"QA-API-WH1","reason_code":null,"note":"QA-API CODE-046","barcode":"1110006907","c_amount":"100","c_amount_base":"100","writeoff_items":[{"external_id":"QA-API-1712-171208-WO-1","writeoff_item_id":"8339","inventory_kind":"G","product_code":"QA-API-1712-171208-WHI","product_article_code":"QA-API-1712-171208-WHI-ART","serial_number":null,"card_code":null,"expiry_date":null,"quantity":"1","batch_number":null}]}],"limits":{"has_limit":"N","limit_quant":"","object_count":"","day_range_limit":"","request_quant":"","left_limit_quant":""}}

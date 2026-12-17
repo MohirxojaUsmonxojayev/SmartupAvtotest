@@ -1,0 +1,18 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/trade/txs/tvt/visit$export",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "22",
+    "Authorization": "***"
+  },
+  "body": {
+    "filial_code": "001"
+  }
+}

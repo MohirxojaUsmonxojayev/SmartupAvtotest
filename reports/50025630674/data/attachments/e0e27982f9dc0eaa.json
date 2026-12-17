@@ -1,0 +1,39 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/trade/txs/tdeal/order$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "422",
+    "Authorization": "***"
+  },
+  "body": {
+    "order": [
+      {
+        "filial_code": "001",
+        "external_id": "QA-API-1712-171208-N-O5",
+        "delivery_date": "17.12.2026",
+        "room_code": "1000001",
+        "deal_time": "17.12.2026 10:00:00",
+        "status": "D",
+        "person_code": "QA-API-YOQ",
+        "currency_code": "860",
+        "note": "QA-API negativ",
+        "order_products": [
+          {
+            "inventory_kind": "G",
+            "warehouse_code": "QA-API-YOQ",
+            "product_code": "QA-API-YOQ",
+            "order_quant": "1",
+            "price_type_code": "QA-API-YOQ"
+          }
+        ]
+      }
+    ]
+  }
+}

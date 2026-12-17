@@ -1,0 +1,22 @@
+status: 200
+vaqt: 0.19s
+content-type: text/plain;charset=UTF-8
+
+{
+  "successes": [
+  ],
+  "errors": [
+    {
+      "code": "QA-API-1712-171208-N-O2",
+      "message": "ORA-20000: {\"error_code\":\"A02-24-007\",\"message\":\"Клиент не найден. Код клиента = QA-API-YOQ\"}"
+    }
+  ],
+  "limits": {
+    "has_limit": "N",
+    "limit_quant": "",
+    "object_count": "",
+    "day_range_limit": "",
+    "request_quant": "",
+    "left_limit_quant": ""
+  }
+}

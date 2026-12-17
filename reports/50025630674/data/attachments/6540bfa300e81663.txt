@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.18s
+content-type: text/plain;charset=UTF-8
+
+{"cashin":[{"filial_code":"001","external_id":"QA-API-1712-171208-CI","cashin_id":"127952","cashin_time":"17.12.2026 17:12:08","cashin_date":"17.12.2026","cashin_number":"QA-API-1712-171208","bill_collector_code":null,"client_code":"QA-API-1712-171208-DC","client_id":"582764","client_name":"QA-API QA-API-1712-171208 Ism Testovich","client_tin":null,"subfilial_code":null,"contract_code":null,"payment_type_code":"PYMT:1","currency_code":"860","cashbox_code":"777","bank_account_code":null,"amount":"1000","posted":"Y","bank_trans_number":null,"bank_trans_date":null,"purpose":null,"note":"QA-API CODE-042"}],"limits":{"has_limit":"N","limit_quant":"","object_count":"","day_range_limit":"","request_quant":"","left_limit_quant":""}}

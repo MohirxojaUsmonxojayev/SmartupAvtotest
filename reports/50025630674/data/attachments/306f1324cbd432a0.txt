@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.19s
+content-type: text/plain;charset=UTF-8
+
+{"equipment_request":[{"filial_code":"001","external_id":"QA-API-1712-171208-RQU","request_id":"4488","request_number":"0000000078","request_date":"17.12.2026","request_time":"17.12.2026 11:00:00","request_kind":"U","person_code":"QA-API-CLI2","person_name":"QA-API jihoz mijozi 2","room_code":"QA-API-ROOM","room_name":"QA-API ish zonasi","robot_code":"QA-API-ROBOT","robot_name":"QA-API shtat","warehouse_code":"QA-API-WH1","contract_number":"QA-API-1712-171208-RQU-CT","contract_begin_date":"17.12.2026 00:00:00","contract_end_date":"31.12.2027 00:00:00","contract_code":null,"status":"P","note":"QA-API CODE-058 U","items":[{"request_item_id":"5188","equipment_code":"QA-API-EQ-2211-084128","equipment_group_code":null,"equipment_type_code":null,"serial_number":"QA-API-SER-2211-1114"}]}],"limits":{"has_limit":"Y","limit_quant":"500","object_count":"5000","day_range_limit":"7","request_quant":"33","left_limit_quant":"467"}}

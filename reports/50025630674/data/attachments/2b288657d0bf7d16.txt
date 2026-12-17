@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.21s
+content-type: text/plain;charset=UTF-8
+
+{"inventory":[{"product_id":"269705","inventory_code":"QA-API-1712-171208-INVP","inventory_barcode":null,"price_type":[{"price_type_code":"QA-API-1712-171208-PTP","card_code":null,"price":"12345","recommended_price":null}]}]}

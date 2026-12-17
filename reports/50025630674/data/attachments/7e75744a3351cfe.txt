@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.20s
+content-type: text/plain;charset=UTF-8
+
+{"equipment_movement":[{"movement_id":"1681","filial_code":"001","external_id":"QA-API-1712-171208-MV","movement_number":"0000000014","movement_date":"17.12.2026","movement_time":"17.12.2026 11:00:00","status":"N","from_room_code":"QA-API-ROOM","from_room_name":"QA-API ish zonasi","to_room_code":"QA-API-ROOM","to_room_name":"QA-API ish zonasi","from_person_code":"QA-API-CLI1","from_person_name":"QA-API jihoz mijozi","to_person_code":"QA-API-CLI2","to_person_name":"QA-API jihoz mijozi 2","robot_code":"QA-API-ROBOT","robot_name":"QA-API shtat","warehouse_code":"QA-API-WH1","note":"QA-API CODE-078 QA-API-1712-171208-MV","items":[{"movement_item_id":"1821","equipment_code":"QA-API-EQ-2211-084128","serial_number":"QA-API-SER-2211-1114"}]}],"limits":{"has_limit":"Y","limit_quant":"500","object_count":"5000","day_range_limit":"7","request_quant":"16","left_limit_quant":"484"}}

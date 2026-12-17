@@ -1,0 +1,24 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mdeal/return_reason$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "107",
+    "Authorization": "***"
+  },
+  "body": {
+    "return_reason": [
+      {
+        "code": "QA-API-1712-171208-RR",
+        "name": "QA-API-1712-171208 sabab v2",
+        "state": "P"
+      }
+    ]
+  }
+}

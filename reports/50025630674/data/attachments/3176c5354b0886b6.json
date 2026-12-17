@@ -1,0 +1,23 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/trade/txs/tdeal/order$change_status",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "52",
+    "Authorization": "***"
+  },
+  "body": {
+    "order": [
+      {
+        "deal_id": "1195933",
+        "status": "B#E"
+      }
+    ]
+  }
+}

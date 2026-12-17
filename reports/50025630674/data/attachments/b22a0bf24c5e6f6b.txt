@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.32s
+content-type: text/plain;charset=UTF-8
+
+{"stocktaking":[{"filial_code":"001","external_id":"QA-API-1712-171208-ST","stocktaking_id":"19494","status":"D","stocktaking_number":"QA-1712-171208-ST","stocktaking_date":"17.12.2026","income_batch_number":null,"currency_code":"860","warehouse_code":"QA-API-WH1","reason_code":null,"note":"QA-API CODE-046","barcode":"1130019494","c_income_amount":"0","c_income_amount_base":"0","c_expense_amount":"0","c_expense_amount_base":"0","stocktaking_items":[{"external_id":"QA-API-1712-171208-ST-1","stocktaking_item_id":"6124546","product_code":"QA-API-1712-171208-WHI","product_article_code":"QA-API-1712-171208-WHI-ART","serial_number":null,"inventory_kind":"G","card_code":null,"expiry_date":null,"balance_quantity":"8","quantity":"7","batch_number":null,"income_price":null,"income_amount":null}]}],"limits":{"has_limit":"N","limit_quant":"","object_count":"","day_range_limit":"","request_quant":"","left_limit_quant":""}}

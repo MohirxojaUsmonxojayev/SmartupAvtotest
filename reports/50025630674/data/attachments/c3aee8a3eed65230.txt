@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.32s
+content-type: text/plain;charset=UTF-8
+
+{"contract":[{"filial_code":"001","contract_id":"51288","code":"QA-API-1712-171208-CT","contract_date":"17.12.2026","contract_number":"QA-API-1712-171208-CT","name":"QA-API-1712-171208 shartnoma","person_code":"QA-API-1712-171208-LPC","currency_code":"860","subfilial_code":null,"expiry_date":null,"note":"QA-API","initial_amount":"1000000","initial_expiry_date":null,"state":"A","is_main":"N","consignment_day_limit":null,"allow_auto_consignment":"N","deal_payment_min_percent":null,"payment_type_code":null,"room_codes":[],"room_ids":[],"debt_amount_limit":null,"debt_days_limit":null,"sales_block_manual":"N","sales_block_auto":"N","sales_block_status":"N","sales_block_reason":null,"current_debt_amount":"0","current_debt_days":"0","sub_contracts":[],"price_type_codes":[]}],"limits":{"has_limit":"N","limit_quant":"","object_count":"","day_range_limit":"","request_quant":"","left_limit_quant":""}}

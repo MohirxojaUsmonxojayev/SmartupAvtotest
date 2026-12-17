@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.18s
+content-type: text/plain;charset=UTF-8
+
+{"legal_person":[{"person_id":"582777","name":"QA-API-1712-171208 Yuridik MChJ LP v2","short_name":"QA-API-1712-171208 LP","code":"QA-API-1712-171208-LP","latlng":null,"tin":"317110001","cea":null,"main_phone":"+998711711001","telegram":null,"web":null,"address":"Toshkent, QA-API 2","post_address":null,"address_guide":null,"region_id":null,"region_code":null,"primary_person_code":null,"parent_person_code":null,"allow_owner":"N","vat_code":null,"barcode":null,"zip_code":null,"email":"qa.api.lp.1712-171208@example.com","is_budgetarian":"N","is_client":"Y","is_supplier":"Y","state":"A","created_on":"17.12.2026 17:50:40","delivery_working_days":null,"delivery_time_window_start":null,"delivery_time_window_end":null,"groups":[],"bank_accounts":[],"rooms":[],"delivery_addresses":[]}],"limits":{"has_limit":"N","limit_quant":"","object_count":"","day_range_limit":"","request_quant":"","left_limit_quant":""}}

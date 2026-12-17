@@ -1,0 +1,33 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mkf/contract$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "365",
+    "Authorization": "***"
+  },
+  "body": {
+    "contract": [
+      {
+        "filial_code": "001",
+        "external_id": "QA-API-1712-171208-N-CT1",
+        "code": "QA-API-1712-171208-N-CT1",
+        "contract_date": "17.12.2026",
+        "contract_number": "QA-API-1712-171208-N-CT1",
+        "name": "QA-API-1712-171208 shartnoma",
+        "person_code": "QA-API-YOQ",
+        "currency_code": "860",
+        "note": "QA-API",
+        "initial_amount": "1000000",
+        "state": "A",
+        "is_main": "N"
+      }
+    ]
+  }
+}

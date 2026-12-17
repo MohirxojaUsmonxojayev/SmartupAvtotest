@@ -1,0 +1,44 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/trade/txs/tdeal/order$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "579",
+    "Authorization": "***"
+  },
+  "body": {
+    "order": [
+      {
+        "filial_code": "001",
+        "external_id": "QA-API-1712-171208-FNO1",
+        "deal_time": "17.12.2026 17:12:08",
+        "delivery_date": "17.12.2026",
+        "status": "B#N",
+        "room_code": "1000001",
+        "robot_code": "100",
+        "sales_manager_code": "1999",
+        "person_code": "QA-API-1712-171208-FNC",
+        "owner_person_code": "QA-API-1712-171208-FNC",
+        "currency_code": "860",
+        "self_shipment": "N",
+        "order_products": [
+          {
+            "inventory_kind": "G",
+            "warehouse_code": "QA-API-WH1",
+            "product_code": "QA-API-1712-171208-FNI",
+            "order_quant": "1",
+            "price_type_code": "9001",
+            "product_price": "100",
+            "on_balance": "Y"
+          }
+        ]
+      }
+    ]
+  }
+}

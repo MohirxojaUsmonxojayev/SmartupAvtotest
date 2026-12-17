@@ -1,0 +1,48 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mfm/movement$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "681",
+    "Authorization": "***"
+  },
+  "body": {
+    "movement": [
+      {
+        "from_filial_code": "001",
+        "external_id": "QA-API-1712-171208-CM",
+        "from_room_code": "1000001",
+        "from_robot_code": "100",
+        "from_robot_person_code": "1999",
+        "from_warehouse_code": "QA-API-WH1",
+        "from_time": "17.12.2026 17:12:08",
+        "to_filial_code": "002",
+        "currency_code": "860",
+        "price_type_code": "9001",
+        "payment_type_code": "PYMT:1",
+        "status": "D",
+        "note": "QA-API CODE-046",
+        "delivery_number": "QA-1712-171208-CM",
+        "movement_items": [
+          {
+            "external_id": "QA-API-1712-171208-CM-1",
+            "from_inventory_kind": "G",
+            "on_balance": "Y",
+            "product_code": "QA-API-1712-171208-WHI",
+            "quantity": "1",
+            "price": "100",
+            "margin_kind": "P",
+            "margin_value": "0",
+            "vat_percent": "0"
+          }
+        ]
+      }
+    ]
+  }
+}

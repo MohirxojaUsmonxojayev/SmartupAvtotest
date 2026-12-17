@@ -1,0 +1,21 @@
+status: 200
+vaqt: 0.22s
+content-type: text/plain;charset=UTF-8
+
+{
+  "successes": [
+    {
+      "code": "4485"
+    }
+  ],
+  "errors": [
+  ],
+  "limits": {
+    "has_limit": "N",
+    "limit_quant": "",
+    "object_count": "",
+    "day_range_limit": "",
+    "request_quant": "",
+    "left_limit_quant": ""
+  }
+}

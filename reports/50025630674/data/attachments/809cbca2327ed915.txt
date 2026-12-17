@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.29s
+content-type: text/plain;charset=UTF-8
+
+{"purchase":[{"filial_code":"001","external_id":"QA-API-1712-171208-PU","purchase_id":"125368","purchase_time":"17.12.2026 00:00:00","purchase_number":"QA-1712-171208-PU","input_date":null,"order_id":null,"supplier_code":"QA-API-1712-171208-DCS","contract_code":null,"invoice_number":null,"invoice_date":null,"invoice_external_id":null,"total_margin_kind":"A","total_margin_value":"0","currency_code":"860","note":"QA-API CODE-044","warehouse_code":null,"status_code":"QA-API-PST","posted":"Y","batch_number":null,"purchase_items":[{"external_id":"QA-API-1712-171208-PU-1","purchase_item_id":"752148","order_item_id":null,"product_code":"QA-API-1712-171208-DCI","product_article_code":"QA-API-1712-171208-DCI-ART","inventory_kind":"G","on_balance":"Y","serial_number":null,"card_code":null,"expiry_date":null,"base_price":null,"quantity":"2","price":"1000","margin_kind":"A","margin_value":"0","vat_percent":null,"vat_amount":"0","marking_codes":[]}]}],"limits":{"has_limit":"N","limit_quant":"","object_count":"","day_range_limit":"","request_quant":"","left_limit_quant":""}}

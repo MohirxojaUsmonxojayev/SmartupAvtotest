@@ -1,0 +1,36 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mkw/input$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "355",
+    "Authorization": "***"
+  },
+  "body": {
+    "input": [
+      {
+        "filial_code": "001",
+        "external_id": "QA-API-1712-171208-IN",
+        "input_number": "QA-1712-171208-IN",
+        "input_time": "17.12.2026",
+        "status": "C",
+        "warehouse_code": "QA-E2E-WH-06111242",
+        "note": "QA-API CODE-044",
+        "input_items": [
+          {
+            "external_id": "QA-API-1712-171208-IN-1",
+            "purchase_id": "125368",
+            "purchase_item_id": "752148",
+            "quantity": "2"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.26s
+content-type: text/plain;charset=UTF-8
+
+{"input":[{"filial_code":"001","external_id":"QA-API-1712-171208-IN","input_id":"47857","status":"C","input_time":"17.12.2026 00:00:00","input_number":"QA-1712-171208-IN","batch_number":"20261217000003341026","supplier_codes":[{"supplier_code":"QA-API-1712-171208-DCS"}],"warehouse_code":"QA-E2E-WH-06111242","note":"QA-API CODE-044","input_items":[{"external_id":"QA-API-1712-171208-IN-1","input_item_id":"664100","purchase_id":"125368","purchase_item_id":"752148","product_code":"QA-API-1712-171208-DCI","product_article_code":"QA-API-1712-171208-DCI-ART","inventory_kind":"G","card_code":null,"expiry_date":null,"quantity":"2","price":"1000","margin_kind":"A","margin_value":"0","vat_percent":null,"vat_amount":"0"}]}],"limits":{"has_limit":"N","limit_quant":"","object_count":"","day_range_limit":"","request_quant":"","left_limit_quant":""}}

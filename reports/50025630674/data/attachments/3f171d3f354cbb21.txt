@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.18s
+content-type: text/plain;charset=UTF-8
+
+{"cash_operation":[{"filial_code":"001","external_id":"QA-API-1712-171208-COE","operation_id":"368671","operation_date":"17.12.2026","operation_number":"0000000797","subfilial_code":null,"posted":"Y","cashbox_code":"QA-API-KASSA","cashflow_reason_code":"QA-API-CFR","cashflow_kind":"E","corr_coa_code":"6310","ref_codes":[{"ref_type":"1010","ref_id":"582772"}],"corr_person_code":"QA-API-1712-171208-FNL","currency_code":"860","amount":"500","responsible_person_code":null,"collector_code":null,"note":"QA-API CODE-047"}],"limits":{"has_limit":"N","limit_quant":"","object_count":"","day_range_limit":"","request_quant":"","left_limit_quant":""}}

@@ -1,0 +1,32 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mr/legal_person$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "347",
+    "Authorization": "***"
+  },
+  "body": {
+    "legal_person": [
+      {
+        "name": "QA-API-1712-171208 Yuridik MChJ LPC",
+        "code": "QA-API-1712-171208-LPC",
+        "short_name": "QA-API-1712-171208 LPC",
+        "is_budgetarian": "N",
+        "tin": "317110004",
+        "state": "A",
+        "main_phone": "+998711711001",
+        "email": "qa.api.lpc.1712-171208@example.com",
+        "address": "Toshkent, QA-API 2",
+        "is_client": "Y",
+        "is_supplier": "Y"
+      }
+    ]
+  }
+}

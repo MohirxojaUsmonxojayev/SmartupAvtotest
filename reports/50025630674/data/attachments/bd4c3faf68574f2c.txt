@@ -1,0 +1,1 @@
+{'has_limit': 'Y', 'limit_quant': '500', 'object_count': '5000', 'day_range_limit': '7', 'request_quant': '20', 'left_limit_quant': '480'}

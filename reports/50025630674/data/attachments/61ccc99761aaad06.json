@@ -1,0 +1,39 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mqpf/equipment_movement$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "527",
+    "Authorization": "***"
+  },
+  "body": {
+    "equipment_movement": [
+      {
+        "filial_code": "001",
+        "external_id": "QA-API-1712-171208-MV",
+        "movement_number": "QA-API-1712-171208-MV",
+        "movement_time": "17.12.2026 11:00:00",
+        "from_room_code": "QA-API-ROOM",
+        "from_person_code": "QA-API-CLI1",
+        "to_room_code": "QA-API-ROOM",
+        "to_person_code": "QA-API-CLI2",
+        "robot_code": "QA-API-ROBOT",
+        "warehouse_code": "QA-API-WH1",
+        "status": "N",
+        "note": "QA-API CODE-078 QA-API-1712-171208-MV",
+        "items": [
+          {
+            "equipment_code": "QA-API-EQ-2211-084128",
+            "serial_number": "QA-API-SER-2211-1114"
+          }
+        ]
+      }
+    ]
+  }
+}

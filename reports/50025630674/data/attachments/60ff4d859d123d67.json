@@ -1,0 +1,27 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mr/service$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "197",
+    "Authorization": "***"
+  },
+  "body": {
+    "service": [
+      {
+        "code": "QA-API-SV1",
+        "name": "QA-API xizmat QA-API-1712-171208",
+        "short_name": "QA-API xizmat qisqa QA-API-1712-171208",
+        "measure_code": "QA-API-U2",
+        "order_no": "2",
+        "state": "A"
+      }
+    ]
+  }
+}

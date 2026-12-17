@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.26s
+content-type: text/plain;charset=UTF-8
+
+{"logistics":[{"logistics_id":"16715","external_id":"QA-API-1712-171208-LG","delivery_date":"17.12.2026","expeditor_code":"1999","expeditor_name":"Usmonxo'jayev Mohir","van_code":"2","van_name":"BMWxan","lap":"3","begin_location":null,"end_location":null,"cash_register_id":null,"cash_register_name":null,"deals":[{"deal_id":"1195961","status":"B#N","external_id":"QA-API-1712-171208-LG"}]}],"limits":{"has_limit":"N","limit_quant":"","object_count":"","day_range_limit":"","request_quant":"","left_limit_quant":""}}

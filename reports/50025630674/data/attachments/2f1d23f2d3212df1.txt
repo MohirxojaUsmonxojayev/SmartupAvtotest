@@ -1,0 +1,1 @@
+https://app3.greenwhite.uz/xtrade/a2/auth/login?returnUrl=%2Ftrade%2Ftdeal%2Forder%2Forder_list
