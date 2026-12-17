@@ -3,7 +3,8 @@ TC-CB-3487 — «Возвраты» ro'yxatida «Статус» filtri (Отпр
 
 Jira: DEV-3487 (Customer Care, yaratilgan 03.10.2024, CLOSED) — «Отправлено» filtri vozvratlarni ko'rsatmagan.
 TC: SmartUp_QA/Regression/Test_caselar/03_Продажа/14_Возвраты/test_cases.md (COWORK-027, 16.11 Pass).
-Faqat o'qish. Old shart: filialda har statusda kamida 1 vozvrat (s0 22.11: Отправлено 3 ta) — yo'q bo'lsa muhit xatosi.
+Faqat o'qish. Old shart: filialda har statusda kamida 1 vozvrat («Весь период»da s0 17.12: Отправлено 3 ta) — yo'q bo'lsa muhit xatosi.
+CODE-145: ro'yxat default «30 дней» oynasida ochiladi — test «Весь период» ni tanlaydi (CODE-144).
 
 Jonli (s0, 22.11.2026): filtr — `smt-data-table-filter` tugmasi → «Фильтры» paneli, «Статус» bo'limida checkbox'lar
 (Черновик / Архив / Отправлено / Отменено) → «Применить»; filtr sahifa qayta ochilganda saqlanmaydi.
@@ -28,6 +29,11 @@ STATUSES = ("Отправлено", "Архив", "Черновик")
 def _filter_by_status(page: Page, b: BasePage, base_url: str, status: str) -> list[str]:
     """Ro'yxat qayta ochiladi → «Фильтры» → «Статус» = status → «Применить». Qaytaradi: qatorlar statuslari."""
     b.open_list_page(base_url + LIST_PATH)
+    # CODE-145: ro'yxat default «30 дней» oynasi bilan ochiladi — eski vozvratlar (Отправлено 17.11, 17.06) oynadan
+    # chiqib ketadi (CODE-144, run #20). «Весь период» tanlanadi va :table javobi kutiladi.
+    with page.expect_response(lambda r: r.url.split("?")[0].endswith(":table") and r.request.method == "POST",
+                              timeout=30_000):
+        page.get_by_text("Весь период", exact=True).first.click()
     page.locator("smt-data-table-filter button").first.click()
     panel = page.get_by_text("Фильтры", exact=True).first.locator(
         "xpath=ancestor::*[.//button[normalize-space()='Применить']][1]")
@@ -56,7 +62,7 @@ def test_cb_3487_return_status_filter(auth, page: Page, server: dict):
             got = [s.strip() for s in _filter_by_status(page, b, server["base_url"], status)]
             allure.attach(f"{len(got)} qator: {got}", name=f"filtr {status}")
             if not got:
-                raise RuntimeError(f"Old shart: filialda «{status}» statusidagi vozvrat yo'q (muhit, TC old sharti)")
+                raise RuntimeError(f"Old shart: «Весь период»da ham filialda «{status}» statusidagi vozvrat yo'q (muhit, TC old sharti)")
             wrong = [s for s in got if s != status]
             assert not wrong, f"«{status}» filtrida boshqa statuslar: {wrong}"
 
