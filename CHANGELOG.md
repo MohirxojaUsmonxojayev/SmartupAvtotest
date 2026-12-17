@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v0.4 — API testlar (api-v04, 17.12.2026)
+Asos: origin/main (2f77399) + `tests/xtrade/api_tests/`, `scripts/run_api.sh`, `scripts/api_coverage.py`, `scripts/api_summary.py`; `pytest.ini` ga `api` marker.
+- **118 test** (`scripts/run_api.sh`, admin@xan Basic Auth): to'liq suite 231 test → 162 passed / 0 failed / 15 skipped / 54 xfailed; qoldirilganlar `-k` bilan 2-marta: 118/118 passed.
+- Qamrov: 63 endpoint spetsifikatsiyasidan 59 tasdiqlangan, 2 qisman, 2 chiqarilgan (API-S-19 onlayn kassa, API-S-20 marking/CRPT — MOKHIR-023); UI forma tekshiruvi 61 endpoint.
+- v0.4 da YO'Q (lokal `api-tests` da qoladi): barcha skip/xfail (known_bug) testlar — funksiya darajasida, shu jumladan aralash parametrli 9 funksiya (`test_api_010_export_contract` fayli butunlay); Return Reason export 403 (MOKHIR-016, TASK-2198).
+- Yiqilish/error yo'q. Run: 20261217_1141_api (to'liq), 20261217_1238_api (tasdiq).
+- `scripts/run_api.sh`: `addopts` ga `-p config.pytest_profile` qo'shildi (main'dagi `--profile` plagini bilan).
+
 ## GitHub'da faqat toza testlar (15.12.2026)
 - 2 login + 17 E2E + 95 Кадры + 58 client_bugs (+4 oflayn) = 176; muammoli testlar lokal arxivda (`lokal-arxiv`).
 - Actions: faqat `autotest.yml` (cron/schedule yo'q): xtrade — 1/4 login → 2/4 E2E → 3/4 Кадры → 4/4 client_bugs ketma-ket; online — tests/online; qo'lda yoki Telegram'dan. `e2e.yml`, `versions.yml` olib tashlandi.

@@ -1,0 +1,58 @@
+{
+  "API-BUG-001": {
+    "holat": "open",
+    "sabab": "Persons group / Import: hujjatdagi to'g'ri body bilan ham errors: «ORA-20999: Z:#z:mr_person_groups null value is_required» — guruh yaratib bo'lmaydi."
+  },
+  "API-BUG-002": {
+    "holat": "open",
+    "sabab": "Import validatsiyasi: majburiy maydon yo'q / noto'g'ri enum → errors.message da xom DB cheklovi matni («Z:#z:<jadval> null value …», «check violated[…]»). CODE-047: amount=abc (Cash/Bank) → ORA-06502; deal_id yo'q (Attach Data/Logistics) → «#z:mdeal_headers no_data_found»; self_shipment=Z → «check violated». CODE-048: Equipment Request/Movement change yo'q ID → «#z:mqpf_… no_data_found»."
+  },
+  "API-BUG-003": {
+    "holat": "open",
+    "sabab": "Import: noto'g'ri sana formati yoki 600 belgili matn → HTTP 500 va xom matn («PL/SQL: numeric or value error…», «literal does not match format string», «Invalid date format[…]») — errors[] o'rniga."
+  },
+  "API-BUG-004": {
+    "holat": "open",
+    "sabab": "Contract / Import: mavjud code bilan external_id'siz qayta import → «ORA-20999: Z:#z:mkf_contracts dup_val_on_index …» (xom indeks xatosi)."
+  },
+  "API-BUG-005": {
+    "holat": "open",
+    "sabab": "Inventory price / Import: mavjud bo'lmagan inventory_code → «ORA-01403: no data found»; price=abc → «ORA-06502: PL/SQL: numeric or value error»."
+  },
+  "API-BUG-006": {
+    "holat": "open",
+    "sabab": "Legal entity / Import: mavjud yozuvni state=P bilan qayta import — successes qaytadi, lekin export'da state A bo'lib qoladi (yangi yozuv state=P bilan to'g'ri yaratiladi)."
+  },
+  "API-BUG-007": {
+    "holat": "open",
+    "sabab": "Return, Payments from clients, Purchase, Receipts to warehouse / Export: mavjud bo'lmagan external_id filtri → filtr e'tiborsiz, barcha yozuvlar qaytadi (29/118/74/79); Order / Export — bo'sh massiv (to'g'ri). CODE-046: Internal movement, Stocktaking, Write-off, Return to suppliers, Cross-organizational Movement export'lari ham (4/6/13/5/23). CODE-047: Cash Operations (454), Bank Statements (11)."
+  },
+  "API-BUG-008": {
+    "holat": "open",
+    "sabab": "Hujjat raqami 21+ belgi → errors: «ORA-06502: PL/SQL: numeric or value error: character string buffer too small» (uzunlik validatsiyasi yo'q): Payments from clients cashin_number (+ «ORA-06512: at XTRADE.UI_TRADE106…»), Purchase purchase_number, Receipts to warehouse input_number (CODE-044)."
+  },
+  "API-BUG-009": {
+    "holat": "open",
+    "sabab": "Inventory / Service Import: measure_code 11+ belgi → HTTP 500 «PL/SQL: numeric or value error: character string buffer too small» (10 belgigacha — «единица измерения не найдена»). UI esa 11+ belgili birlik kodini qabul qiladi."
+  },
+  "API-BUG-010": {
+    "holat": "open",
+    "sabab": "Service / Import: to'g'ri body → successes, lekin xizmat Service export'da ham, UI «Услуги» ro'yxatida ham yo'q; state=X ham successes qaytaradi."
+  },
+  "API-BUG-011": {
+    "holat": "open",
+    "sabab": "Write-off / Stocktaking Import: noto'g'ri status (Z) → successes, hujjat D (qoralama) sifatida saqlanadi — enum tekshirilmaydi."
+  },
+  "API-BUG-012": {
+    "holat": "open",
+    "sabab": "Internal movement / Import: miqdor qoldiqdan ko'p (1000) → HTTP 500 «Z:\"Данные по перемещениям не найдены. ИД компании: …, ИД перемещения: …\"» (errors[] o'rniga)."
+  },
+  "API-BUG-013": {
+    "holat": "open",
+    "sabab": "Service / Import: mavjud xizmatni state=P bilan qayta import → successes, nom yangilanadi, lekin export'da state A qoladi (2/2, CODE-083) — holat maydoni qo'llanmaydi."
+  },
+  "API-BUG-014": {
+    "holat": "open",
+    "sabab": "Equipment movement / Import: yuborilgan movement_number saqlanmaydi — export'da server bergan ketma-ket raqam (0000000003, 0000000004), successes qaytadi, xato yo'q (2/2, CODE-078)."
+  }
+}
