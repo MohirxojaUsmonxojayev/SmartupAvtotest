@@ -6,7 +6,7 @@ Asos: origin/main (2f77399) + `tests/xtrade/api_tests/`, `scripts/run_api.sh`, `
 - Qamrov: 63 endpoint spetsifikatsiyasidan 59 tasdiqlangan, 2 qisman, 2 chiqarilgan (API-S-19 onlayn kassa, API-S-20 marking/CRPT — MOKHIR-023); UI forma tekshiruvi 61 endpoint.
 - v0.4 da YO'Q (lokal `api-tests` da qoladi): barcha skip/xfail (known_bug) testlar — funksiya darajasida, shu jumladan aralash parametrli 9 funksiya (`test_api_010_export_contract` fayli butunlay); Return Reason export 403 (MOKHIR-016, TASK-2198).
 - Yiqilish/error yo'q. Run: 20261217_1141_api (to'liq), 20261217_1238_api (tasdiq).
-- Actions (`autotest.yml`): xtrade da 5-bosqich `5/5 api` (client_bugs dan keyin, ketma-ket; `pytest tests/xtrade/api_tests -m api`, admin@xan Basic Auth, secret `API_PASSWORD`; S0 paroli ishlatilmaydi). Bosqich yorliqlari 1/4…4/4 → 1/5…5/5.
+- Actions (`autotest.yml`): xtrade da 5-bosqich `5/5 api` (client_bugs dan keyin, ketma-ket; `pytest tests/xtrade/api_tests -m api`, admin@xan Basic Auth, parol = secret `XTRADE_PASSWORD` — admin@xan va mohir@xan paroli bir xil; login default admin@xan). Bosqich yorliqlari 1/4…4/4 → 1/5…5/5.
 - `scripts/run_api.sh`: `addopts` ga `-p config.pytest_profile` qo'shildi (main'dagi `--profile` plagini bilan).
 
 ## GitHub'da faqat toza testlar (15.12.2026)

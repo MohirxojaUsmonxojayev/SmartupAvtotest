@@ -8,7 +8,7 @@ name: Autotest
 #  • workflow_dispatch — qo'lda (Actions UI → «Run workflow»); server tanlanadi, default login/parol (secrets) bilan.
 #
 # server=xtrade — 5 bosqich KETMA-KET (har biri oldingisi yiqilsa ham yuradi; bekor qilinsa — to'xtaydi):
-#   1/5 login (+ oflayn auth diagnostika) → 2/5 xarid→sotuv E2E → 3/5 Кадры и зарплата → 4/5 client_bugs → 5/5 api (admin@xan Basic Auth, secret API_PASSWORD).
+#   1/5 login (+ oflayn auth diagnostika) → 2/5 xarid→sotuv E2E → 3/5 Кадры и зарплата → 4/5 client_bugs → 5/5 api (admin@xan Basic Auth; parol = XTRADE_PASSWORD secret — admin@xan va mohir@xan paroli bir xil).
 # server=online — faqat tests/online (bitta bosqich).
 # Marker filtri yo'q: daraxtda faqat toza testlar qoldirilgan (CODE-130). Global --reruns yo'q. Qase o'chiq.
 #
@@ -430,7 +430,7 @@ jobs:
           if-no-files-found: ignore
 
   # ==================================================================================================================
-  # 5) 5/5 api (CODE-141) — admin@xan Basic Auth; S0 paroli (XTRADE_PASSWORD) BERILMAYDI.
+  # 5) 5/5 api (CODE-141) — admin@xan Basic Auth; parol = XTRADE_PASSWORD secret (admin@xan va mohir@xan paroli bir xil). XTRADE_LOGIN/API_LOGIN berilmaydi — login default admin@xan.
   # ==================================================================================================================
   api:
     name: "5/5 api"
@@ -441,14 +441,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: API_PASSWORD tekshiruvi
+      - name: XTRADE_PASSWORD tekshiruvi
         env:
-          API_PASSWORD: ${{ secrets.API_PASSWORD }}
+          XTRADE_PASSWORD: ${{ secrets.XTRADE_PASSWORD }}
         run: |
-          if [ -z "$API_PASSWORD" ]; then
-            echo "::error::API_PASSWORD secret bo'sh yoki yo'q (admin@xan Basic Auth paroli kerak)"; exit 1
+          if [ -z "$XTRADE_PASSWORD" ]; then
+            echo "::error::XTRADE_PASSWORD secret bo'sh yoki yo'q"; exit 1
           fi
-          echo "::add-mask::$API_PASSWORD"
+          echo "::add-mask::$XTRADE_PASSWORD"
 
       - uses: actions/setup-python@v5
         with:
@@ -473,8 +473,7 @@ jobs:
       - name: Test — 5/5 api
         id: pytest
         env:
-          API_PASSWORD: ${{ secrets.API_PASSWORD }}
-          API_UI_PASSWORD: ${{ secrets.API_PASSWORD }}
+          XTRADE_PASSWORD: ${{ secrets.XTRADE_PASSWORD }}   # api_client.py: API_PASSWORD → XTRADE_PASSWORD fallback
         run: |
           python -m pytest tests/xtrade/api_tests -m api --alluredir=allure-results --junitxml=junit/api.xml -p no:cacheprovider -v
 
