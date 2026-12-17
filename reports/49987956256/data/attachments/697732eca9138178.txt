@@ -1,0 +1,4 @@
+status: 200
+vaqt: 0.17s
+
+{"natural_person":[{"person_id":"582598","first_name":"QA-KZ-17121115-Xodimep_005","last_name":null,"middle_name":null,"gender":"M","birthday":null,"latlng":null,"code":"QA-KZ-17121115-Xodimep_005","main_phone":null,"web":null,"address":null,"post_address":null,"region_code":null,"region_name":null,"legal_person_code":null,"telegram":null,"email":null,"is_budgetarian":"N","is_client":"N","is_supplier":"N","tin":null,"passport_number":null,"created_on":"17.12.2026 11:32:44","groups":[],"rooms":[],"state":"A","delivery_working_days":null,"delivery_time_window_start":null,"delivery_time_window_end":null,"delivery_addresses":[]}],"limits":{"has_limit":"N","limit_quant":"","object_count":"","day_range_limit":"","request_quant":"","left_limit_quant":""}}

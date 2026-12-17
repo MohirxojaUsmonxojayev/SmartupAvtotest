@@ -1,0 +1,47 @@
+{
+  "url": "/b/anor/mhr/employee_list:table",
+  "headers": {
+    "company_id": "1600",
+    "filial_id": "159720",
+    "user_id": "159719",
+    "project_code": "trade",
+    "lang_code": "ru"
+  },
+  "body": {
+    "p": {
+      "column": [
+        "employee_number",
+        "name",
+        "division_id",
+        "division_name",
+        "job_id",
+        "job_name",
+        "state",
+        "employee_id"
+      ],
+      "filter": [
+        "and",
+        [
+          [
+            "employee_id",
+            "=",
+            "582589"
+          ],
+          [
+            "state",
+            "=",
+            [
+              "A",
+              "P"
+            ]
+          ]
+        ]
+      ],
+      "sort": [
+        "employee_number"
+      ],
+      "offset": 0,
+      "limit": 5
+    }
+  }
+}

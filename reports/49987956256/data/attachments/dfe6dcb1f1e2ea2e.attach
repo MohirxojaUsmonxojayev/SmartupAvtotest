@@ -1,0 +1,3 @@
+{'debit': '2910', 'debit_sub': 'WH-Yashnobod', 'credit': '9120', 'credit_sub': 'TMS-1', 'qty': 1.0, 'amount': 8000.004, 'next': ['TMS-1', '', 'Доллар США', '12 000.', '0.666667']}
+{'debit': '9040', 'debit_sub': '', 'credit': '6310', 'credit_sub': 'QA-E2E Mijoz3010 Testovich', 'qty': 0.0, 'amount': 8928.571429, 'next': ['Наличные деньги', 'Узбекский сум', '', '']}
+{'debit': '4412', 'debit_sub': '', 'credit': '6310', 'credit_sub': 'QA-E2E Mijoz3010 Testovich', 'qty': 0.0, 'amount': 1071.428571, 'next': ['Наличные деньги', 'Узбекский сум', '', '']}

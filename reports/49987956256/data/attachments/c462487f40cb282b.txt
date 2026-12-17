@@ -1,0 +1,4 @@
+status: 200
+vaqt: 0.21s
+
+{"employee_id":"582583","name":"QA-KZ-17121115-Xodim010S"}

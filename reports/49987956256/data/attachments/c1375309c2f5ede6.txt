@@ -1,0 +1,1 @@
+[контакт] «Должность» varianti — o'tkazildi (AssertionError: Locator expected to be visible)

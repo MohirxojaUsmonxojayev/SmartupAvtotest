@@ -1,0 +1,1 @@
+[{'employee': 'QA-KZ-17121115-Xodim004', 'op_type': 'QA_T18_Oklad', 'amount': 100000.0, 'kind': 'Начисление'}, {'employee': 'QA-KZ-17121115-Xodim004', 'op_type': 'Подоходный налог', 'amount': 12000.0, 'kind': 'Удержание'}]
