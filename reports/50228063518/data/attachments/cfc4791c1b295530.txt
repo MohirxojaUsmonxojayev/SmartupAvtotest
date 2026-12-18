@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.31s
+content-type: text/plain;charset=UTF-8
+
+{"equipment_movement":[],"limits":{"has_limit":"Y","limit_quant":"500","object_count":"5000","day_range_limit":"7","request_quant":"1","left_limit_quant":"499"}}

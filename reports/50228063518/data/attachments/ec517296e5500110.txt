@@ -1,0 +1,3 @@
+xodimlar N=1101, N+1=1101; o'z xodimi QA-KZ-18121012-Xodimep_004: (26400.0, 26400.0)
+farqlar: {}
+ИТОГО: {}

@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.28s
+content-type: text/plain;charset=UTF-8
+
+{"natural_person":[{"person_id":"583149","first_name":"QA-API-1812-125916 Ism","last_name":"QA-API","middle_name":"Testovich","gender":"M","birthday":"12.12.2000","latlng":null,"code":"QA-API-1812-125916-NP","main_phone":"998912591658","web":null,"address":"Toshkent, QA-API 1","post_address":null,"region_code":null,"region_name":null,"legal_person_code":null,"telegram":null,"email":"qa.api.np.1812-125916@example.com","is_budgetarian":"N","is_client":"Y","is_supplier":"N","tin":null,"passport_number":null,"created_on":"18.12.2026 13:17:15","groups":[],"rooms":[],"state":"A","delivery_working_days":null,"delivery_time_window_start":null,"delivery_time_window_end":null,"delivery_addresses":[]}],"limits":{"has_limit":"N","limit_quant":"","object_count":"","day_range_limit":"","request_quant":"","left_limit_quant":""}}

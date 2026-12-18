@@ -1,0 +1,32 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mr/legal_person$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "347",
+    "Authorization": "***"
+  },
+  "body": {
+    "legal_person": [
+      {
+        "name": "QA-API-1812-125916 Yuridik MChJ WHS",
+        "code": "QA-API-1812-125916-WHS",
+        "short_name": "QA-API-1812-125916 WHS",
+        "is_budgetarian": "N",
+        "tin": "317110008",
+        "state": "A",
+        "main_phone": "+998711711001",
+        "email": "qa.api.whs.1812-125916@example.com",
+        "address": "Toshkent, QA-API 2",
+        "is_client": "N",
+        "is_supplier": "Y"
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mr/inventory$export",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "68",
+    "Authorization": "***"
+  },
+  "body": {
+    "begin_modified_on": "17.12.2026",
+    "end_modified_on": "18.12.2026"
+  }
+}

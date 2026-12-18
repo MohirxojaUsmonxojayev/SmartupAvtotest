@@ -1,0 +1,39 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mkw/purchase$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "443",
+    "Authorization": "***"
+  },
+  "body": {
+    "purchase": [
+      {
+        "filial_code": "001",
+        "external_id": "QA-API-1812-125916-WHPU",
+        "purchase_number": "QA-1812-125916-WP",
+        "purchase_time": "18.12.2026 12:59:16",
+        "supplier_code": "QA-API-1812-125916-WHS",
+        "warehouse_code": "QA-API-WH1",
+        "currency_code": "860",
+        "status_code": "QA-API-PST",
+        "posted": "Y",
+        "purchase_items": [
+          {
+            "product_code": "QA-API-1812-125916-WHI",
+            "on_balance": "Y",
+            "inventory_kind": "G",
+            "quantity": "10",
+            "price": "100"
+          }
+        ]
+      }
+    ]
+  }
+}

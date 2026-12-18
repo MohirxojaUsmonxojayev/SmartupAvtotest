@@ -1,0 +1,2 @@
+{'product_names': 'TMS litr', 'delivery_number': 'QA-CB-6979-N120647', 'document_source_name': 'Заказ', 'deal_id': '1205051', 'room_name': 'Room - Yashnobod', 'person_name': 'QA-E2E Mijoz3010 Testovich', 'robot_name': 'Main Manager', 'deal_time': '18.12.2026 12:05:00', 'delivery_date': '18.12.2026', 'currency_name': 'Казахстанский тенге', 'total_amount': '700', 'status_name': 'Новый'}
+{'Общее количество': 7.0, 'Сумма': 700.0, 'Итоговая сумма скидки/наценки': 0.0, 'Сумма скидки/наценки на заказ': 0.0, 'Итого': 700.0}

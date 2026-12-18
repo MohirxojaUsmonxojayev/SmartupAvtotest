@@ -1,0 +1,35 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mqpf/equipment_request$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "319",
+    "Authorization": "***"
+  },
+  "body": {
+    "equipment_request": [
+      {
+        "filial_code": "001",
+        "external_id": "QA-API-1812-125916-N-RQ2",
+        "request_time": "18.12.2026 11:00:00",
+        "request_kind": "I",
+        "person_code": "QA-API-YOQ",
+        "room_code": "QA-API-YOQ",
+        "robot_code": "100",
+        "warehouse_code": "QA-API-WH1",
+        "status": "N",
+        "items": [
+          {
+            "equipment_code": "QA-API-YOQ"
+          }
+        ]
+      }
+    ]
+  }
+}

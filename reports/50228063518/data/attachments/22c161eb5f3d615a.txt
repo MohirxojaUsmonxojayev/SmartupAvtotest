@@ -1,0 +1,22 @@
+status: 200
+vaqt: 0.37s
+content-type: text/plain;charset=UTF-8
+
+{
+  "successes": [
+  ],
+  "errors": [
+    {
+      "code": "QA-API-1812-125916-FNPU",
+      "message": "ORA-20000: {\"error_code\":\"A02-02-038\",\"message\":\"Извините, пользователь администратор не может проводить транзакции. Учетная запись администратора может сохранять документы в статусах без транзакции. Например, как \\\"Черновик\\\".\",\"solutions\":[\"Пожалуйста, используйте другую учетную запись для проведения тр"
+    }
+  ],
+  "limits": {
+    "has_limit": "N",
+    "limit_quant": "",
+    "object_count": "",
+    "day_range_limit": "",
+    "request_quant": "",
+    "left_limit_quant": ""
+  }
+}

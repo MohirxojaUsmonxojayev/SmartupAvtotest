@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.29s
+content-type: text/plain;charset=UTF-8
+
+{"inventory":[{"product_id":"269826","code":"QA-API-1812-125916-INV","name":"QA-API-1812-125916 TMC INV","short_name":"QA-API-1812-125916 INV","weight_netto":"1","weight_brutto":"1.2","litr":null,"box_type_code":null,"box_quant":null,"producer_code":null,"measure_code":"QA-API-U1","state":"A","order_no":null,"article_code":"QA-API-1812-125916-INV-ART","barcodes":null,"gtin":null,"ikpu":null,"tnved":null,"marking_group_code":null,"groups":[],"inventory_kinds":[{"inventory_kind":"G"}],"sector_codes":[{"sector_code":"002"}]}],"limits":{"has_limit":"N","limit_quant":"","object_count":"","day_range_limit":"","request_quant":"","left_limit_quant":""}}

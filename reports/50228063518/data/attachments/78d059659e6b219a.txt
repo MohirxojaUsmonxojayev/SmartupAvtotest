@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.24s
+content-type: text/plain;charset=UTF-8
+
+{"room":[{"room_code":"1000001","room_id":"2502","filial_code":"001","room_name":"Room - Yashnobod","room_kind":"D","room_type_code":null,"state":"A","order_no":"1"},{"room_code":"110022","room_id":"2689","filial_code":"001","room_name":"Room-Olmazor","room_kind":"D","room_type_code":null,"state":"A","order_no":null},{"room_code":"QARZ1","room_id":"14829","filial_code":"001","room_name":"QA-RZ-1","room_kind":"D","room_type_code":null,"state":"A","order_no":"99"},{"room_code":"QA5046Z","room_id":"18049","filial_code":"001","room_name":"QA-CB-1711-5046 zona","room_kind":"D","room_type_code":null,"state":"A","order_no":null},{"room_code":"QA-API-ROOM","room_id":"19449","filial_code":"001","room_name":"QA-API ish zonasi","room_kind":"D","room_type_code":null,"state":"A","order_no":null}],"limits":{"has_limit":"N","limit_quant":"","object_count":"","day_range_limit":"","request_quant":"","left_limit_quant":""}}

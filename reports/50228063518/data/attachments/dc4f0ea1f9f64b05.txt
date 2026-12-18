@@ -1,0 +1,22 @@
+status: 200
+vaqt: 0.30s
+content-type: text/plain;charset=UTF-8
+
+{
+  "successes": [
+  ],
+  "errors": [
+    {
+      "code": "QA-API-1812-125916-CI",
+      "message": "ORA-20000: {\"error_code\":\"A02-02-038\",\"message\":\"Извините, пользователь администратор не может проводить транзакции. Учетная запись администратора может сохранять документы в статусах без транзакции. Например, как \\\"Черновик\\\".\",\"solutions\":[\"Пожалуйста, используйте другую учетную запись для проведения тр ORA-06512: at \"XTRADE.BIRUNI_CORE\", line 1470\rORA-06512: at \"XTRADE.BIRUNI_CORE\", line 1495\rORA-06512: at \"XTRADE.B\", line 259\rORA-06512: at \"XTRADE.MK_ERROR\", line 29\rORA-06512: at \"XTRADE.MK_ERROR\", line 369\rORA-06512: at \"XTRADE.MK_JOURNAL\", line 34\rORA-06512: at \"XTRADE.MKCS_CORE\", line 213\rORA-06512: at \"XTRADE.MKCS_API\", line 613\rORA-06512: at \"XTRADE.TCS_CORE\", line 640\rORA-06512: at \"XTRADE.TCS_CORE\", line 662\rORA-06512: at \"XTRADE.TCS_API\", line 162\rORA-06512: at \"XTRADE.UI_TRADE106\", line 238\rORA-06512: at \"XTRADE.UI_TRADE106\", line 454\r"
+    }
+  ],
+  "limits": {
+    "has_limit": "N",
+    "limit_quant": "",
+    "object_count": "",
+    "day_range_limit": "",
+    "request_quant": "",
+    "left_limit_quant": ""
+  }
+}

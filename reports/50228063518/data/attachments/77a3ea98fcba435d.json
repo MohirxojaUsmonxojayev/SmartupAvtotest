@@ -1,0 +1,37 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mkcs/bank_operation$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "507",
+    "Authorization": "***"
+  },
+  "body": {
+    "bank_operation": [
+      {
+        "filial_code": "001",
+        "external_id": "QA-API-1812-125916-BOE",
+        "operation_date": "18.12.2026",
+        "operation_number": "QA-1812-125916-BE",
+        "posted": "N",
+        "bank_trans_number": "QA-TR-1812-125916",
+        "bank_trans_date": "18.12.2026",
+        "bank_account_code": "00000001",
+        "cashflow_reason_code": "QA-API-CFR",
+        "cashflow_kind": "E",
+        "corr_coa_code": "6310",
+        "corr_person_code": "QA-API-1812-125916-FNL",
+        "currency_code": "860",
+        "amount": "1000",
+        "purpose": "QA-API test",
+        "note": "QA-API CODE-047"
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mr/natural_person$export",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "39",
+    "Authorization": "***"
+  },
+  "body": {
+    "code": "QA-KZ-18121012-Xodimok_009K"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mr/person_group$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "250",
+    "Authorization": "***"
+  },
+  "body": {
+    "person_group": [
+      {
+        "code": "QA-API-PRG",
+        "name": "QA-API shaxs guruhi QA-API-1812-125916",
+        "person_kind": "L",
+        "state": "A",
+        "person_group_types": [
+          {
+            "code": "QA-API-PRGT1",
+            "name": "QA-API tur 1 QA-API-1812-125916",
+            "state": "A",
+            "order_no": "2"
+          }
+        ]
+      }
+    ]
+  }
+}

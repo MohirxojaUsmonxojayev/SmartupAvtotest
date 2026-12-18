@@ -1,0 +1,33 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mkf/contract$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "371",
+    "Authorization": "***"
+  },
+  "body": {
+    "contract": [
+      {
+        "filial_code": "001",
+        "external_id": "QA-API-1812-125916-CT",
+        "code": "QA-API-1812-125916-CT",
+        "contract_date": "18.12.2026",
+        "contract_number": "QA-API-1812-125916-CT",
+        "name": "QA-API-1812-125916 shartnoma v2",
+        "person_code": "QA-API-1812-125916-LPC",
+        "currency_code": "860",
+        "note": "QA-API",
+        "initial_amount": "1000000",
+        "state": "A",
+        "is_main": "N"
+      }
+    ]
+  }
+}

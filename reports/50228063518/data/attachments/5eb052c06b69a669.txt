@@ -1,0 +1,16 @@
+month = Декабрь 2026
+kpi_name = QA-KZ-18121012-KPIE2E
+kpi_plan_id = 4123
+bonus_name = QA-KZ-18121012-BonusE2E
+bonus_setting_id = 3322
+dash_fact_before = 3985046.1908
+result_fact_before = 160000.0
+order_id = 1204936
+order_tp = QA-KZ-AT-Xodim
+dash_fact_after = 3995046.1908
+result_row_to_pay = 2000.0
+bonus_to_pay = 1000.0
+bonus_book_form = {'url': 'https://app3.greenwhite.uz/xtrade/a2/anor/mpr/book%2Badd?oper_type_id=3206&robot_id=449980&user_id=446235&role_id=5250&plan_date=01.12.2026&bonus_amount=2000', 'title': 'Rasschet Zarplata (создание)', 'Месяц': 'Ноябрь 2026', 'xodim': 'QA-KZ-AT-Xodim', 'Начислено': '2 000'}
+bonus_book_name = QA-KZ-18121012-HisobE2EB
+bonus_book_id = 5346
+bonus_oper_type_id = 3206

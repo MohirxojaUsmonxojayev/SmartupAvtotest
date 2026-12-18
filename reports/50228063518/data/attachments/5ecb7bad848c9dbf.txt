@@ -1,0 +1,22 @@
+status: 200
+vaqt: 0.26s
+content-type: text/plain;charset=UTF-8
+
+{
+  "successes": [
+  ],
+  "errors": [
+    {
+      "code": "QA-API-1812-125916-ORD-NOOWN",
+      "message": "ORA-20000: {\"error_code\":\"A02-24-008\",\"message\":\"Клиент не найден. Код клиента = \"}"
+    }
+  ],
+  "limits": {
+    "has_limit": "N",
+    "limit_quant": "",
+    "object_count": "",
+    "day_range_limit": "",
+    "request_quant": "",
+    "left_limit_quant": ""
+  }
+}

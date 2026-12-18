@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.23s
+content-type: text/plain;charset=UTF-8
+
+{"product_group":[{"product_group_id":"67062","code":"QA-API-1812-125916-PG","name":"QA-API-1812-125916 tovar guruhi v2","product_kind":"I","state":"A","product_group_types":[{"product_type_id":"16906","code":"QA-API-1812-125916-PGT1","name":"QA-API-1812-125916 tur 1","state":"A","order_no":"1"}]}],"limits":{"has_limit":"N","limit_quant":"","object_count":"","day_range_limit":"","request_quant":"","left_limit_quant":""}}

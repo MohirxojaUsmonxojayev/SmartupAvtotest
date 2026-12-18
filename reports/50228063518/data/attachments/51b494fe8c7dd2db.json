@@ -1,0 +1,33 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/trade/txs/tcs/cashin$import",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "360",
+    "Authorization": "***"
+  },
+  "body": {
+    "cashin": [
+      {
+        "filial_code": "001",
+        "external_id": "QA-API-1812-125916-CI",
+        "cashin_time": "18.12.2026 12:59:16",
+        "cashin_date": "18.12.2026",
+        "cashin_number": "QA-API-1812-125916",
+        "client_code": "QA-API-1812-125916-DC",
+        "payment_type_code": "PYMT:1",
+        "currency_code": "860",
+        "cashbox_code": "777",
+        "amount": "1000",
+        "posted": "Y",
+        "note": "QA-API CODE-042"
+      }
+    ]
+  }
+}

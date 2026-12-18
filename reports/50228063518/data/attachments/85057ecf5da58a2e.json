@@ -1,0 +1,24 @@
+{
+  "method": "POST",
+  "url": "https://app3.greenwhite.uz/xtrade/b/anor/mxsx/mqpf/equipment_movement$export",
+  "headers": {
+    "User-Agent": "python-requests/2.34.2",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Type": "application/json",
+    "project_code": "trade",
+    "filial_id": "159720",
+    "Content-Length": "114",
+    "Authorization": "***"
+  },
+  "body": {
+    "filial_codes": [
+      {
+        "filial_code": "001"
+      }
+    ],
+    "begin_movement_date": "14.12.2025",
+    "end_movement_date": "20.12.2025"
+  }
+}

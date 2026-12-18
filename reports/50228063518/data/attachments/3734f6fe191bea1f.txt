@@ -1,0 +1,5 @@
+status: 200
+vaqt: 0.31s
+content-type: text/plain;charset=UTF-8
+
+{"service":[{"service_id":"219527","code":"QA-API-SV1","name":"QA-API xizmat QA-API-1812-091914","short_name":"QA-API xizmat qisqa QA-API-1812-091914","order_no":"1","measure_code":"QA-API-U2","state":"A","groups":[]}],"limits":{"has_limit":"N","limit_quant":"","object_count":"","day_range_limit":"","request_quant":"","left_limit_quant":""}}
