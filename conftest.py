@@ -251,7 +251,7 @@ def pytest_runtest_makereport(item, call):
         worker = f" [{_XDIST_WORKER}: {active_profile()}]" if _XDIST_WORKER else ""
         item.session.shouldstop = f"login to'xtatdi{worker}: {call.excinfo.value}"
     if report.when == "call" and report.failed:
-        page = item.funcargs.get("page")
+        page = item.funcargs.get("page") or getattr(item.funcargs.get("ui"), "page", None)   # api_tests: `ui` fixture (CODE-148)
         if page is not None:
             try:
                 allure.attach(

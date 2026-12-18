@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Run #21 tuzatishlari (CODE-148, 18.12.2026)
+- cb_3904: `_archive_cell` — «Архив заказов» da zakaz ko'rinmasa ro'yxat qayta ochilib 3 martagacha qidiriladi (5 s oraliq); yiqilganda birinchi sahifa matni Allure'ga. Assert o'zgarmagan.
+- cb_6913: `flaky(reruns=1, only_rerun=["SessionLost"])` — faqat sessiya uzilishida 1 marta qayta; `session_guard` o'zgarmagan.
+- api_105/115 (`ui_check.py`): `expect_row` «:table» javobi kelmasligini ham qayta urinadi; `expect_form` formani 45 s kutadi va 1 marta qayta bosadi. API testlar yiqilganda screenshot/URL/html Allure'ga (`conftest.py`: `ui` fixture sahifasi).
+- Lokal S0: 4 test o'tdi (105: 31 s, 115: 9 s, 3904: 183 s, 6913: 163 s), qayta urinish ishlatilmadi.
+
 ## v0.4 — API testlar (api-v04, 17.12.2026)
 Asos: origin/main (2f77399) + `tests/xtrade/api_tests/`, `scripts/run_api.sh`, `scripts/api_coverage.py`, `scripts/api_summary.py`; `pytest.ini` ga `api` marker.
 - **118 test** (`scripts/run_api.sh`, admin@xan Basic Auth): to'liq suite 231 test → 162 passed / 0 failed / 15 skipped / 54 xfailed; qoldirilganlar `-k` bilan 2-marta: 118/118 passed.

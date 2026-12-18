@@ -10,6 +10,7 @@ Jonli (s0, 24.11.2026): «Возврат (подбор)» — Доступные
 tugmasi bilan «Выбранные» ga o'tadi; «Закрыть» tanlovni hujjatga qo'llaydi.
 """
 import allure
+import pytest
 from playwright.sync_api import Page, expect
 from qase.pytest import qase
 
@@ -24,6 +25,8 @@ pytestmark = [allure.epic("Xtrade"), allure.feature("client_bugs"), allure.story
 
 
 @qase.id(130)  # TC-CB-6913
+# faqat SessionLost (sessiya uzilishi, run #21 CODE-147) uchun 1 marta qayta; boshqa xatolar rerun qilinmaydi
+@pytest.mark.flaky(reruns=1, reruns_delay=3, only_rerun=["SessionLost"])
 @title("TC-CB-6913 (DEV-6913): «Частичный возврат» — «Подбор» da zakaz SKU'lari ko'rinadi va tanlanadi")
 def test_cb_6913_partial_return_podbor(auth, page: Page, server: dict, cb_prefix: str):
     o, rt = CbOrder(page, server["base_url"]), CbReturn(page, server["base_url"])

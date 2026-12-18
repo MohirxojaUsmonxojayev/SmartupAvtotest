@@ -12,6 +12,7 @@ Jonli (s0, 22.11.2026):
 import re
 import time
 
+import allure
 from playwright.sync_api import Page, expect
 
 from tests.xtrade.client_bugs.pages.cb_select import TIMEOUT, CbSaleOrderPage, open_and_search, option_row, watch
@@ -240,15 +241,36 @@ class CbOrder:
             got = self.list_row(deal_id, client).get("status_name")
             assert got == status, f"zakaz {deal_id}: kutilgan status «{status}», ro'yxatda «{got}»"
 
-    def _archive_cell(self, deal_id: str, client: str):
-        self.b.goto_retry(self.base_url + ARCHIVE_PATH)
-        self.page.wait_for_selector("smt-data-table", timeout=30_000)
-        self.page.wait_for_timeout(1_500)
-        self.b.search_list_row(client)
+    def _archive_cell(self, deal_id: str, client: str, attempts: int = 3, gap_ms: int = 5_000):
+        """«Архив заказов» da zakaz katagi. Zakaz Архив'ga o'tgach ro'yxatda kechikib ko'rinishi mumkin (run #21, CODE-147:
+        3904 da 15 s ichida chiqmadi) — ro'yxat qayta ochilib qidiruv `attempts` martagacha takrorlanadi (oraliq `gap_ms`).
+        Assert o'zgarmagan: baribir yo'q bo'lsa — yiqiladi; Allure'ga ro'yxat birinchi sahifasi matni biriktiriladi."""
         cell = self.page.locator("main [data-smt-col-key=deal_id]").filter(
             has_text=re.compile(rf"^\s*{re.escape(str(deal_id))}\s*$")).first
-        expect(cell).to_be_visible(timeout=15_000)
-        return cell
+        for attempt in range(1, attempts + 1):
+            if attempt > 1:
+                self.page.wait_for_timeout(gap_ms)
+            self.b.goto_retry(self.base_url + ARCHIVE_PATH)
+            self.page.wait_for_selector("smt-data-table", timeout=30_000)
+            self.page.wait_for_timeout(1_500)
+            self.b.search_list_row(client)
+            try:
+                expect(cell).to_be_visible(timeout=15_000)
+                return cell
+            except AssertionError:
+                if attempt == attempts:
+                    self._attach_archive_rows(deal_id, attempt)
+                    raise
+                print(f"[archive] zakaz {deal_id} «Архив заказов» da {attempt}-urinishda ko'rinmadi — qayta")
+
+    def _attach_archive_rows(self, deal_id: str, attempts: int) -> None:
+        try:
+            rows = self.page.locator("main smt-data-table .smt-data-row").all_inner_texts()
+            allure.attach(f"zakaz {deal_id}: {attempts} urinishdan keyin yo'q. Birinchi sahifa ({len(rows)} qator):\n"
+                          + "\n".join(" ".join(r.split()) for r in rows), "arxiv ro'yxati (birinchi sahifa)",
+                          allure.attachment_type.TEXT)
+        except Exception as e:  # diagnostika asl xatoni bosmasin
+            print(f"[archive] ro'yxat matnini biriktirib bo'lmadi: {type(e).__name__}")
 
     def archive_row(self, deal_id: str, client: str) -> dict:
         """«Архив заказов» qatori (ИД bo'yicha) → {deal_id, total_amount, payment_type_name …}."""

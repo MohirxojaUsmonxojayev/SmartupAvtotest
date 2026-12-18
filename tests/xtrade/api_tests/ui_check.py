@@ -111,7 +111,13 @@ class RefListUi:
         for attempt in range(3):
             if attempt:
                 self.page.wait_for_timeout(5_000)
-            grid = self.search(ref, search)
+            try:
+                grid = self.search(ref, search)
+            except RuntimeError as e:   # «:table» javobi kelmadi (S0 sekin, run #21 api_105) — qayta qidiruv (CODE-148)
+                if attempt == 2:
+                    raise
+                print(f"[ui_check] {e} — {attempt + 1}-urinish, qayta")
+                continue
             missing = [c for c in cells if c not in grid]
             if not missing:
                 return
@@ -221,7 +227,13 @@ class RefListUi:
         # «Просмотр…» karta; ba'zi ma'lumotnomalarda (Причина возврата, Производитель) faqat «Изменить» — forma ochiladi,
         # qiymatlar o'qiladi va SAQLANMAYDI (/a2/main ga o'tiladi)
         self.page.get_by_role("button", name=re.compile(button)).first.click()
-        expect(self.page).to_have_url(re.compile(r"(_view|%2Bedit)\?"), timeout=30_000)
+        try:
+            expect(self.page).to_have_url(re.compile(r"(_view|%2Bedit)\?"), timeout=45_000)
+        except AssertionError:
+            # forma 45 s da ochilmadi (run #21 api_115: «Открываем раздел» yuklanmoqda) — tugma 1 marta qayta bosiladi (CODE-148)
+            print(f"[ui_check] {ref}: forma ochilmadi ({self.page.url}) — «{button}» qayta bosiladi")
+            self.page.get_by_role("button", name=re.compile(button)).first.click()
+            expect(self.page).to_have_url(re.compile(r"(_view|%2Bedit)\?"), timeout=45_000)
         expect(self.page.get_by_role("button", name="Закрыть").first).to_be_visible(timeout=30_000)
         self._expect_fields(ref, search, fields)
         if items:
